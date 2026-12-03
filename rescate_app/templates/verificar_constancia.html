@@ -10,7 +10,7 @@
 </head>
 <body class="min-h-screen bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 flex items-center justify-center p-4">
     <div class="w-full max-w-xl bg-white rounded-2xl shadow-2xl overflow-hidden border border-emerald-100">
-        <div class="bg-emerald-800 px-8 py-6 text-center text-white">
+        <div class="bg-emerald-800 px-5 sm:px-8 py-6 text-center text-white">
             <div class="w-14 h-14 bg-emerald-700/80 rounded-2xl flex items-center justify-center mx-auto mb-2.5 shadow-inner border border-emerald-500/40 text-2xl">
                 🔍
             </div>
@@ -18,36 +18,36 @@
             <p class="text-emerald-200 text-xs mt-1">Banco de Alimentos de Veracruz · Validación en línea de autenticidad</p>
         </div>
 
-        <div class="p-8 space-y-6">
+        <div class="p-5 sm:p-8 space-y-6">
             <form method="get" class="grid grid-cols-1 md:grid-cols-12 gap-3">
                 <input type="text" name="folio" value="{{ folio }}" placeholder="Folio (ej. BAMX-UNI-2026-0001)" required
-                       class="md:col-span-6 px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-600 outline-none text-xs font-mono uppercase">
+                       class="w-full min-w-0 md:col-span-6 px-3.5 py-3 md:py-2.5 min-h-[44px] md:min-h-0 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-600 outline-none text-base md:text-xs font-mono uppercase">
                 <input type="text" name="codigo" value="{{ codigo }}" placeholder="Código de verificación" required
-                       class="md:col-span-4 px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-600 outline-none text-xs font-mono uppercase">
-                <button type="submit" class="md:col-span-2 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+                       class="w-full min-w-0 md:col-span-4 px-3.5 py-3 md:py-2.5 min-h-[44px] md:min-h-0 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-600 outline-none text-base md:text-xs font-mono uppercase">
+                <button type="submit" class="w-full md:col-span-2 py-3 md:py-2.5 min-h-[48px] md:min-h-0 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-base md:text-xs font-semibold shadow-sm transition cursor-pointer">
                     Validar
                 </button>
             </form>
 
             {% if error %}
-                <div class="p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-semibold">
+                <div role="alert" class="p-4 rounded-xl bg-amber-50 border-2 md:border border-amber-300 text-amber-900 text-sm md:text-xs font-semibold break-words">
                     ❌ {{ error }}
                 </div>
             {% elif buscado and constancia %}
                     {% if constancia.estado == 'VIGENTE' %}
-                    <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-300 space-y-2 text-xs">
-                        <div class="text-sm font-bold text-emerald-900">✅ CONSTANCIA VIGENTE</div>
-                        <div><strong>Folio:</strong> <span class="font-mono">{{ constancia.folio }}</span> · <strong>Código:</strong> <span class="font-mono">{{ constancia.codigo_verificacion }}</span></div>
+                    <div role="status" class="p-4 sm:p-5 rounded-2xl bg-emerald-50 border-2 md:border border-emerald-300 space-y-2 text-sm md:text-xs break-words">
+                        <div class="text-base md:text-sm font-bold text-emerald-900">✅ CONSTANCIA VIGENTE</div>
+                        <div><strong>Folio:</strong> <span class="font-mono">{{ constancia.folio }}</span><span class="hidden md:inline"> · </span><br class="md:hidden"><strong>Código:</strong> <span class="font-mono">{{ constancia.codigo_verificacion }}</span></div>
                         <div><strong>Modalidad:</strong> {% if constancia.tipo == 'FSSC_22000' %}Constancia con trazabilidad de lote{% else %}Constancia estándar{% endif %}</div>
                         <div><strong>Donante:</strong> {{ constancia.snapshot_donante.nombre }} ({{ constancia.snapshot_donante.razon_social|default:"—" }})</div>
                         <div><strong>Periodo:</strong> {% if constancia.periodo_desde %}{{ constancia.periodo_desde|date:"d/m/Y" }} al {{ constancia.periodo_hasta|date:"d/m/Y" }}{% else %}—{% endif %}</div>
                         <div><strong>Alimento desviado de eliminación:</strong> {{ constancia.peso_alimentos_ton|floatformat:4 }} t ({{ constancia.peso_alimentos_kg|floatformat:2 }} kg)</div>
                         <div><strong>CO₂e evitado estimado:</strong> {{ constancia.co2_evitado_ton|floatformat:3 }} tCO₂e</div>
-                        <div class="text-[11px] text-emerald-800 pt-1">Emitida el {{ constancia.fecha_emision|date:"d/m/Y H:i" }} por {{ constancia.snapshot_banco.nombre_comercial }}.</div>
+                        <div class="text-xs md:text-[11px] text-emerald-800 pt-1">Emitida el {{ constancia.fecha_emision|date:"d/m/Y H:i" }} por {{ constancia.snapshot_banco.nombre_comercial }}.</div>
                     </div>
                     {% else %}
-                    <div class="p-5 rounded-2xl bg-red-50 border border-red-300 space-y-1 text-xs text-red-900">
-                        <div class="text-sm font-bold">⚠️ CONSTANCIA CANCELADA</div>
+                    <div role="status" class="p-4 sm:p-5 rounded-2xl bg-red-50 border-2 md:border border-red-300 space-y-1 text-sm md:text-xs text-red-900 break-words">
+                        <div class="text-base md:text-sm font-bold">⚠️ CONSTANCIA CANCELADA</div>
                         <div>El folio <strong>{{ constancia.folio }}</strong> fue cancelado el {{ constancia.fecha_cancelacion|date:"d/m/Y H:i" }}.</div>
                         <div><strong>Motivo registrado:</strong> {{ constancia.motivo_cancelacion }}</div>
                     </div>
@@ -55,7 +55,7 @@
             {% endif %}
 
             <div class="pt-3 border-t border-slate-100 text-center">
-                <a href="{% url 'login' %}" class="text-xs font-semibold text-emerald-700 hover:underline">
+                <a href="{% url 'login' %}" class="inline-block py-2 md:py-0 text-sm md:text-xs font-semibold text-emerald-700 hover:underline">
                     ← Volver al inicio de sesión
                 </a>
             </div>
