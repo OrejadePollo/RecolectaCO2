@@ -15,8 +15,9 @@ from .models import (
     Donante, FactorEmision, LoteImportacion, RegistroAlimento, TrazabilidadLoteFSSC
 )
 from .utils import (
-    calcular_resumen_registros, generar_qr_base64, importar_excel_bamx,
-    obtener_config_banco, registrar_auditoria
+    calcular_resumen_registros, construir_url_verificacion, generar_qr_base64,
+    importar_excel_bamx, obtener_config_banco, obtener_url_base_verificacion,
+    registrar_auditoria
 )
 
 
@@ -289,7 +290,9 @@ def emitir_constancia(request):
         'donataria_autorizada': cfg.donataria_autorizada,
         'firmante_nombre': cfg.firmante_nombre,
         'firmante_cargo': cfg.firmante_cargo,
-        'url_base_verificacion': cfg.url_base_verificacion,
+        # Se guarda la URL efectiva (nunca localhost si hay alternativa); el QR
+        # se vuelve a calcular al mostrar la constancia en ver_constancia.
+        'url_base_verificacion': obtener_url_base_verificacion(request, cfg.url_base_verificacion),
     }
     snapshot_donante = {
         'nombre': donante.nombre,
@@ -355,8 +358,14 @@ def emitir_constancia(request):
 @login_required
 def ver_constancia(request, pk):
     constancia = get_object_or_404(ConstanciaDonacion.objects.select_related('donante', 'emitida_por', 'cancelada_por'), pk=pk)
-    base_url = constancia.snapshot_banco.get('url_base_verificacion') or request.build_absolute_uri('/').rstrip('/')
-    verify_url = f"{base_url.rstrip('/')}/verificar-constancia/?folio={constancia.folio}&codigo={constancia.codigo_verificacion}"
+    # El QR se calcula al mostrar: las constancias emitidas con localhost en el
+    # snapshot obtienen una URL válida sin necesidad de reemitirlas.
+    base_url = obtener_url_base_verificacion(
+        request,
+        constancia.snapshot_banco.get('url_base_verificacion'),
+        obtener_config_banco().url_base_verificacion,
+    )
+    verify_url = construir_url_verificacion(base_url, constancia.folio, constancia.codigo_verificacion)
     qr_data_uri = generar_qr_base64(verify_url)
     raciones = int(round(float(constancia.peso_alimentos_kg) / 0.4)) if constancia.peso_alimentos_kg else 0
     arboles = int(round(float(constancia.co2_evitado_kg) / 21.0)) if constancia.co2_evitado_kg else 0

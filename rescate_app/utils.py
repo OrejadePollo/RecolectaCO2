@@ -2,8 +2,10 @@ import base64
 import datetime
 import hashlib
 import io
+import os
 import re
 from decimal import Decimal
+from urllib.parse import urlencode
 import openpyxl
 import qrcode
 from django.utils import timezone
@@ -48,6 +50,38 @@ def generar_qr_base64(url):
     buffer = io.BytesIO()
     img.save(buffer, format="PNG")
     return "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode("ascii")
+
+
+_HOSTS_LOCALES = ('localhost', '127.0.0.1')
+
+
+def _es_url_local(url):
+    url_min = (url or '').lower()
+    return any(h in url_min for h in _HOSTS_LOCALES)
+
+
+def obtener_url_base_verificacion(request, *urls_guardadas):
+    """URL base (sin diagonal final) para el QR y el enlace de verificación.
+
+    Prioridad:
+      1. Variable de entorno URL_BASE_VERIFICACION, si existe.
+      2. La primera URL guardada (snapshot de la constancia o configuración del
+         banco) que no esté vacía y no apunte a localhost / 127.0.0.1.
+      3. request.build_absolute_uri('/') (el host con el que se abrió la página).
+    """
+    url_env = os.environ.get('URL_BASE_VERIFICACION', '').strip()
+    if url_env:
+        return url_env.rstrip('/')
+    for url in urls_guardadas:
+        url = (url or '').strip()
+        if url and not _es_url_local(url):
+            return url.rstrip('/')
+    return request.build_absolute_uri('/').rstrip('/')
+
+
+def construir_url_verificacion(base_url, folio, codigo):
+    query = urlencode({'folio': folio, 'codigo': codigo})
+    return f"{base_url.rstrip('/')}/verificar-constancia/?{query}"
 
 
 def obtener_config_banco():
