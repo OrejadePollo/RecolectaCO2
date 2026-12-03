@@ -22,18 +22,21 @@
             <form method="get" class="grid grid-cols-1 md:grid-cols-12 gap-3">
                 <input type="text" name="folio" value="{{ folio }}" placeholder="Folio (ej. BAMX-UNI-2026-0001)" required
                        class="md:col-span-6 px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-600 outline-none text-xs font-mono uppercase">
-                <input type="text" name="codigo" value="{{ codigo }}" placeholder="Código SHA-256 (opcional)"
+                <input type="text" name="codigo" value="{{ codigo }}" placeholder="Código de verificación" required
                        class="md:col-span-4 px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-600 outline-none text-xs font-mono uppercase">
                 <button type="submit" class="md:col-span-2 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
                     Validar
                 </button>
             </form>
 
-            {% if buscado %}
-                {% if constancia %}
+            {% if error %}
+                <div class="p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-semibold">
+                    ❌ {{ error }}
+                </div>
+            {% elif buscado and constancia %}
                     {% if constancia.estado == 'VIGENTE' %}
                     <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-300 space-y-2 text-xs">
-                        <div class="text-sm font-bold text-emerald-900">✅ CONSTANCIA AUTÉNTICA Y VIGENTE</div>
+                        <div class="text-sm font-bold text-emerald-900">✅ CONSTANCIA VIGENTE</div>
                         <div><strong>Folio:</strong> <span class="font-mono">{{ constancia.folio }}</span> · <strong>Código:</strong> <span class="font-mono">{{ constancia.codigo_verificacion }}</span></div>
                         <div><strong>Modalidad:</strong> {{ constancia.get_tipo_display }}</div>
                         <div><strong>Donante:</strong> {{ constancia.snapshot_donante.nombre }} ({{ constancia.snapshot_donante.razon_social|default:"—" }})</div>
@@ -49,11 +52,6 @@
                         <div><strong>Motivo registrado:</strong> {{ constancia.motivo_cancelacion }}</div>
                     </div>
                     {% endif %}
-                {% else %}
-                <div class="p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-semibold">
-                    ❌ No se encontró ninguna constancia con ese folio/código. Verifica que los datos sean correctos.
-                </div>
-                {% endif %}
             {% endif %}
 
             <div class="pt-3 border-t border-slate-100 text-center">

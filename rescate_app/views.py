@@ -1,11 +1,13 @@
 import csv
 import hashlib
+import hmac
 import json
 from decimal import Decimal
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
+from django.core.cache import cache
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -16,8 +18,8 @@ from .models import (
 )
 from .utils import (
     calcular_resumen_registros, construir_url_verificacion, generar_qr_base64,
-    importar_excel_bamx, obtener_config_banco, obtener_url_base_verificacion,
-    registrar_auditoria
+    importar_excel_bamx, obtener_config_banco, obtener_ip,
+    obtener_url_base_verificacion, registrar_auditoria
 )
 
 
@@ -474,22 +476,63 @@ def configurar_donante(request):
     return redirect('constancias')
 
 
+VERIFICACION_MAX_INTENTOS = 20
+VERIFICACION_VENTANA_SEG = 10 * 60
+MENSAJE_VERIFICACION_FALLIDA = 'No se pudo verificar la constancia con los datos proporcionados'
+
+
+def _excede_limite_verificacion(request):
+    """Cuenta intentos por IP en el caché de Django (ventana fija de 10 min).
+
+    Nota: sin CACHES configurado, Django usa LocMemCache, que vive en la memoria
+    de cada proceso. Con varios workers de gunicorn cada uno lleva su propio
+    contador y se reinicia al reiniciar el proceso; para un límite global se
+    necesitaría un caché compartido (Redis, base de datos, etc.).
+    """
+    clave = f"verificar-constancia:{obtener_ip(request) or 'sin-ip'}"
+    cache.add(clave, 0, VERIFICACION_VENTANA_SEG)
+    try:
+        intentos = cache.incr(clave)
+    except ValueError:
+        # La clave expiró entre add() e incr(): se inicia una ventana nueva.
+        cache.set(clave, 1, VERIFICACION_VENTANA_SEG)
+        intentos = 1
+    return intentos > VERIFICACION_MAX_INTENTOS
+
+
 def verificar_constancia(request):
     folio = request.GET.get('folio', '').strip().upper()
-    codigo = request.GET.get('codigo', '').strip().upper()
+    codigo = ''.join(request.GET.get('codigo', '').split()).upper()
     constancia = None
-    buscado = False
-    if folio:
-        buscado = True
-        qs = ConstanciaDonacion.objects.select_related('donante').filter(folio=folio)
-        if codigo:
-            qs = qs.filter(codigo_verificacion=codigo)
-        constancia = qs.first()
+    buscado = bool(folio or codigo)
+    error = None
+
+    if buscado:
+        if _excede_limite_verificacion(request):
+            return render(request, 'verificar_constancia.html', {
+                'folio': folio,
+                'codigo': codigo,
+                'buscado': False,
+                'error': 'Demasiados intentos de verificación. Espera unos minutos e inténtalo de nuevo.',
+            }, status=429)
+
+        if not folio or not codigo:
+            error = 'Ingresa el folio y el código de verificación de la constancia.'
+        else:
+            candidata = ConstanciaDonacion.objects.filter(folio=folio).first()
+            codigo_real = (candidata.codigo_verificacion if candidata else '').upper()
+            # compare_digest evita distinguir por tiempo de respuesta.
+            if candidata and hmac.compare_digest(codigo_real, codigo):
+                constancia = candidata
+            else:
+                error = MENSAJE_VERIFICACION_FALLIDA
+
     return render(request, 'verificar_constancia.html', {
         'folio': folio,
         'codigo': codigo,
         'constancia': constancia,
         'buscado': buscado,
+        'error': error,
     })
 
 
