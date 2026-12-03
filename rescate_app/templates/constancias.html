@@ -4,7 +4,7 @@
     <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl font-extrabold text-slate-900">Emisión de Constancias de Donación</h1>
-            <p class="text-xs text-slate-500">Formato Universal (ISO 14001 · NIS B-1 · GRI 306) y Formato Extendido FSSC 22000 (Cláusula 2.5.16) con folio y QR verificable.</p>
+            <p class="text-xs text-slate-500">Constancia estándar y constancia con trazabilidad de lote, con folio y QR verificable. Referencia para reportes: ISO 14001 · NIS B-1 · GRI 306 · FSSC 22000 (Cláusula 2.5.16).</p>
         </div>
         {% if request.user.is_staff %}
         <div class="flex gap-2">
@@ -33,8 +33,8 @@
             <div class="md:col-span-3">
                 <label class="block text-xs font-bold text-slate-700 mb-1">Tipo de Constancia</label>
                 <select name="tipo" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-                    <option value="UNIVERSAL" {% if tipo == 'UNIVERSAL' %}selected{% endif %}>Universal (ISO 14001 / NIS B-1 / GRI 306)</option>
-                    <option value="FSSC_22000" {% if tipo == 'FSSC_22000' %}selected{% endif %}>Extendida — FSSC 22000 (Cláusula 2.5.16)</option>
+                    <option value="UNIVERSAL" {% if tipo == 'UNIVERSAL' %}selected{% endif %}>Constancia estándar</option>
+                    <option value="FSSC_22000" {% if tipo == 'FSSC_22000' %}selected{% endif %}>Constancia con trazabilidad de lote</option>
                 </select>
             </div>
             <div class="md:col-span-2">
@@ -74,7 +74,7 @@
                 <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3">
                     <div class="flex items-center justify-between">
                         <div>
-                            <h3 class="text-xs font-extrabold uppercase text-amber-900">Lista de Trazabilidad de Donaciones — FSSC 22000 (Cláusula 2.5.16)</h3>
+                            <h3 class="text-xs font-extrabold uppercase text-amber-900">Lista de Trazabilidad de Donaciones — Datos de apoyo para FSSC 22000 (Cláusula 2.5.16)</h3>
                             <p class="text-[11px] text-amber-800">Registra y verifica los números de lote proporcionados por el donante para vincularlos a esta constancia.</p>
                         </div>
                         <button type="button" onclick="agregarFilaFSSC()" class="px-3 py-1.5 rounded-lg bg-amber-700 text-white text-xs font-bold cursor-pointer">+ Agregar lote</button>
@@ -97,9 +97,9 @@
                 <div class="flex justify-end">
                     <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow cursor-pointer">
                         {% if tipo == 'FSSC_22000' %}
-                            ✅ Emitir Lista de Trazabilidad FSSC 22000 con QR
+                            ✅ Emitir constancia con trazabilidad de lote con QR
                         {% else %}
-                            ✅ Emitir Constancia Universal (ISO 14001 · NIS B-1 · GRI 306) con QR
+                            ✅ Emitir constancia estándar con QR
                         {% endif %}
                     </button>
                 </div>
@@ -132,7 +132,7 @@
                         <td class="px-4 py-3 font-mono font-bold text-emerald-800">{{ c.folio }}</td>
                         <td class="px-4 py-3">
                             <span class="px-2 py-0.5 rounded text-[10px] font-bold {% if c.tipo == 'FSSC_22000' %}bg-amber-100 text-amber-800{% else %}bg-emerald-50 text-emerald-800{% endif %}">
-                                {% if c.tipo == 'FSSC_22000' %}FSSC 22000 (2.5.16){% else %}Universal{% endif %}
+                                {% if c.tipo == 'FSSC_22000' %}Trazabilidad de lote{% else %}Estándar{% endif %}
                             </span>
                         </td>
                         <td class="px-4 py-3">

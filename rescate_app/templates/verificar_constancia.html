@@ -14,7 +14,7 @@
             <div class="w-14 h-14 bg-emerald-700/80 rounded-2xl flex items-center justify-center mx-auto mb-2.5 shadow-inner border border-emerald-500/40 text-2xl">
                 🔍
             </div>
-            <h1 class="text-xl font-bold tracking-tight">Verificador Oficial de Constancias</h1>
+            <h1 class="text-xl font-bold tracking-tight">Verificador de Constancias</h1>
             <p class="text-emerald-200 text-xs mt-1">Banco de Alimentos de Veracruz · Validación en línea de autenticidad</p>
         </div>
 
@@ -38,7 +38,7 @@
                     <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-300 space-y-2 text-xs">
                         <div class="text-sm font-bold text-emerald-900">✅ CONSTANCIA VIGENTE</div>
                         <div><strong>Folio:</strong> <span class="font-mono">{{ constancia.folio }}</span> · <strong>Código:</strong> <span class="font-mono">{{ constancia.codigo_verificacion }}</span></div>
-                        <div><strong>Modalidad:</strong> {{ constancia.get_tipo_display }}</div>
+                        <div><strong>Modalidad:</strong> {% if constancia.tipo == 'FSSC_22000' %}Constancia con trazabilidad de lote{% else %}Constancia estándar{% endif %}</div>
                         <div><strong>Donante:</strong> {{ constancia.snapshot_donante.nombre }} ({{ constancia.snapshot_donante.razon_social|default:"—" }})</div>
                         <div><strong>Periodo:</strong> {% if constancia.periodo_desde %}{{ constancia.periodo_desde|date:"d/m/Y" }} al {{ constancia.periodo_hasta|date:"d/m/Y" }}{% else %}—{% endif %}</div>
                         <div><strong>Alimento desviado de eliminación:</strong> {{ constancia.peso_alimentos_ton|floatformat:4 }} t ({{ constancia.peso_alimentos_kg|floatformat:2 }} kg)</div>

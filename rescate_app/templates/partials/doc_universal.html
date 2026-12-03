@@ -10,10 +10,8 @@
         <div class="max-w-xl space-y-1">
             <div class="text-[11px] font-bold uppercase tracking-widest text-emerald-700">{{ c.snapshot_banco.nombre_comercial }} · Red BAMX</div>
             <h2 class="text-xl font-extrabold text-slate-900">Constancia de Donación y Desvío de Alimentos</h2>
-            <div class="flex flex-wrap gap-1.5 pt-0.5">
-                <span class="px-2 py-0.5 rounded bg-emerald-800 text-white text-[10px] font-bold">ISO 14001</span>
-                <span class="px-2 py-0.5 rounded bg-emerald-700 text-white text-[10px] font-bold">NIS B-1 (CINIF)</span>
-                <span class="px-2 py-0.5 rounded bg-teal-700 text-white text-[10px] font-bold">GRI 306-4</span>
+            <div class="pt-0.5 text-[10.5px] text-slate-600">
+                Referencia para reportes: ISO 14001 · NIS B-1 (CINIF) · GRI 306-4
             </div>
             <div class="text-[11px] text-slate-600 pt-2 space-y-0.5">
                 <div><strong>Razón Social:</strong> {{ c.snapshot_banco.razon_social|default:"________________________________________" }}</div>
@@ -45,10 +43,11 @@
         </div>
     </div>
 
-    <!-- Métricas Auditables vs CO2e Estimado -->
+    <!-- Alimento recibido vs CO2e Estimado -->
     <div class="grid grid-cols-1 md:grid-cols-12 gap-4 my-5">
         <div class="md:col-span-5 p-4 rounded-xl bg-slate-50 border-2 border-emerald-700/40">
-            <div class="text-[11px] font-bold uppercase text-emerald-900">Métrica Auditable (ISO 14001 · NIS B-1 · GRI 306)</div>
+            <div class="text-[11px] font-bold uppercase text-emerald-900">Alimento recibido</div>
+            <div class="text-[10px] text-slate-500">Datos de apoyo para reportes ISO 14001 · NIS B-1 · GRI 306</div>
             <div class="mt-1 flex items-baseline gap-2">
                 <span class="text-3xl font-extrabold text-slate-900">{{ c.peso_alimentos_ton|floatformat:4 }}</span>
                 <span class="text-sm font-bold text-slate-600">t (toneladas métricas)</span>
@@ -116,7 +115,8 @@
     <div class="mt-6 pt-5 border-t border-slate-200 flex flex-wrap items-end justify-between gap-6">
         <div class="text-[10.5px] text-slate-500 max-w-2xl space-y-1.5 leading-relaxed">
             <p><strong>Fórmula y factores de emisión:</strong> Se aplica <em>CO₂e evitado (kg) = Peso recibido (kg) × Factor de emisión de la categoría (kg CO₂e/kg)</em>, utilizando factores promedio de literatura científica internacional y nacional (IPCC, EPA WARM, DEFRA, FAO e INECC/SEMARNAT, vigencia 2026). Los insumos no alimentarios se excluyen del cálculo de GEI.</p>
-            <p><strong>Aviso legal y alcance:</strong> Los valores de CO₂e evitado corresponden a una <strong>estimación informativa complementaria</strong> y <strong>no son válidos para la generación, registro o comercialización de créditos de carbono</strong> (Verra, Gold Standard, ISO 14064-2), ni sustituyen un CFDI deducible ante el SAT. Escanea el código QR o ingresa el folio <strong>{{ c.folio }}</strong> en <code>/verificar-constancia/</code> para validar su autenticidad.</p>
+            <p><strong>Aviso legal y alcance:</strong> Los valores de CO₂e evitado corresponden a una <strong>estimación informativa complementaria</strong> y <strong>no son válidos para la generación, registro o comercialización de créditos de carbono</strong> (Verra, Gold Standard, ISO 14064-2), ni sustituyen un CFDI deducible ante el SAT. Escanea el código QR o ingresa el folio <strong>{{ c.folio }}</strong> y el código <strong>{{ c.codigo_verificacion }}</strong> en <code>/verificar-constancia/</code> para validar su autenticidad.</p>
+            <p class="font-semibold text-slate-700">Documento informativo de trazabilidad. Estimación no verificada por un tercero. No constituye certificación ni crédito de carbono.</p>
         </div>
 
         <div class="text-center min-w-[210px] pt-6">
