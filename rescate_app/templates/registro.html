@@ -11,32 +11,32 @@
     <!-- Tarjeta con pestañas Captura Manual / Importar Excel -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="flex border-b border-slate-200 bg-slate-50/70">
-            <a href="?tab=manual" class="px-6 py-3.5 text-sm font-bold border-b-2 transition {% if tab_activa != 'excel' %}border-emerald-700 text-emerald-800 bg-white{% else %}border-transparent text-slate-500 hover:text-slate-700{% endif %}">
+            <a href="?tab=manual" class="flex-1 sm:flex-none text-center px-6 py-3.5 text-sm font-bold border-b-2 transition {% if tab_activa != 'excel' %}border-emerald-700 text-emerald-800 bg-white{% else %}border-transparent text-slate-500 hover:text-slate-700{% endif %}">
                 Captura Manual
             </a>
-            <a href="?tab=excel" class="px-6 py-3.5 text-sm font-bold border-b-2 transition {% if tab_activa == 'excel' %}border-emerald-700 text-emerald-800 bg-white{% else %}border-transparent text-slate-500 hover:text-slate-700{% endif %}">
+            <a href="?tab=excel" class="flex-1 sm:flex-none text-center px-6 py-3.5 text-sm font-bold border-b-2 transition {% if tab_activa == 'excel' %}border-emerald-700 text-emerald-800 bg-white{% else %}border-transparent text-slate-500 hover:text-slate-700{% endif %}">
                 Importar Excel
             </a>
         </div>
 
         {% if tab_activa != 'excel' %}
-        <form method="post" hx-post="{% url 'registro_lotes' %}" hx-target="#tbody-registros" hx-swap="afterbegin" class="p-6 grid grid-cols-1 md:grid-cols-6 gap-4 items-end">
+        <form method="post" hx-post="{% url 'registro_lotes' %}" hx-target="#tbody-registros" hx-swap="afterbegin" class="p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 items-end">
             {% csrf_token %}
             <input type="hidden" name="accion" value="manual">
             <div>
                 <label class="block text-xs font-bold text-slate-600 mb-1">Fecha</label>
-                <input type="date" name="fecha" value="{{ hoy }}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                <input type="date" name="fecha" value="{{ hoy }}" required class="w-full px-3 py-2 max-lg:min-h-[44px] max-lg:text-base rounded-xl border border-slate-300 text-sm">
             </div>
-            <div class="md:col-span-2">
+            <div class="lg:col-span-2">
                 <label class="block text-xs font-bold text-slate-600 mb-1">Empresa Donante</label>
-                <input type="text" name="donante" list="lista-donantes" placeholder="Ej. SAMS BOCA DEL RIO" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                <input type="text" name="donante" list="lista-donantes" placeholder="Ej. SAMS BOCA DEL RIO" required class="w-full px-3 py-2 max-lg:min-h-[44px] max-lg:text-base rounded-xl border border-slate-300 text-sm">
                 <datalist id="lista-donantes">
                     {% for d in donantes %}<option value="{{ d.nombre }}">{% endfor %}
                 </datalist>
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-600 mb-1">Categoría BAMX</label>
-                <select name="categoria_banco" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                <select name="categoria_banco" required class="w-full px-3 py-2 max-lg:min-h-[44px] max-lg:text-base rounded-xl border border-slate-300 text-sm">
                     {% for c in categorias %}
                     <option value="{{ c.id }}">{{ c.nombre }}{% if not c.es_alimento %} (No alim.){% endif %}</option>
                     {% endfor %}
@@ -44,27 +44,27 @@
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-600 mb-1">Peso (kg)</label>
-                <input type="number" step="0.01" min="0.01" name="peso_kg" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                <input type="number" step="0.01" min="0.01" name="peso_kg" required placeholder="0.00" class="w-full px-3 py-2 max-lg:min-h-[44px] max-lg:text-base rounded-xl border border-slate-300 text-sm">
             </div>
-            <div>
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition cursor-pointer">
+            <div class="sm:col-span-2 lg:col-span-1">
+                <button type="submit" class="w-full py-2.5 max-lg:min-h-[44px] rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition cursor-pointer">
                     + Registrar
                 </button>
             </div>
-            <div class="md:col-span-6">
-                <input type="text" name="etiqueta" placeholder="Observaciones opcionales (cadena de frío, recibo, notas...)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+            <div class="sm:col-span-2 lg:col-span-6">
+                <input type="text" name="etiqueta" placeholder="Observaciones opcionales (cadena de frío, recibo, notas...)" class="w-full px-3 py-2 max-lg:min-h-[44px] max-lg:text-base rounded-xl border border-slate-200 text-xs">
             </div>
         </form>
         {% else %}
-        <div class="p-6 space-y-6">
+        <div class="p-4 sm:p-6 space-y-6">
             <form method="post" enctype="multipart/form-data" class="flex flex-wrap items-end gap-4">
                 {% csrf_token %}
                 <input type="hidden" name="accion" value="excel">
-                <div class="flex-1 min-w-[260px]">
+                <div class="flex-1 basis-full sm:basis-0 min-w-0 sm:min-w-[260px]">
                     <label class="block text-xs font-bold text-slate-700 mb-1">Archivo Excel BAMX</label>
-                    <input type="file" name="archivo_excel" accept=".xlsx" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-slate-50">
+                    <input type="file" name="archivo_excel" accept=".xlsx" required class="w-full px-3 py-2 max-lg:min-h-[44px] max-lg:text-base rounded-xl border border-slate-300 text-sm bg-slate-50">
                 </div>
-                <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition cursor-pointer">
+                <button type="submit" class="w-full sm:w-auto px-6 py-2.5 max-lg:min-h-[44px] rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition cursor-pointer">
                     Importar Archivo
                 </button>
             </form>
@@ -82,8 +82,8 @@
 
             <div>
                 <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Historial completo de importaciones (SHA-256)</h3>
-                <div class="max-h-64 overflow-y-auto border border-slate-200 rounded-xl">
-                    <table class="w-full text-xs text-left">
+                <div class="max-h-64 overflow-y-auto overflow-x-auto border border-slate-200 rounded-xl">
+                    <table class="w-full min-w-[560px] text-xs text-left">
                         <thead class="bg-slate-100 text-slate-600 sticky top-0">
                             <tr>
                                 <th class="px-3 py-2">Fecha</th>
@@ -115,7 +115,7 @@
                                 <td class="px-3 py-2 text-right">
                                     {% if imp.estado == 'ACTIVO' %}
                                     <button type="button" onclick="abrirModalCancelImp({{ imp.id }}, '{{ imp.archivo_nombre|escapejs }}')"
-                                            class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 font-semibold cursor-pointer">
+                                            class="px-2.5 py-1 max-lg:min-h-[44px] max-lg:px-3 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 font-semibold cursor-pointer">
                                         Cancelar
                                     </button>
                                     {% else %}—{% endif %}
@@ -137,18 +137,18 @@
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
             <h2 class="text-sm font-bold text-slate-800">Bitácora de Lotes ({{ total_registros }} registros)</h2>
-            <form method="get" class="flex flex-wrap gap-2">
-                <input type="text" name="donante" value="{{ donante_q }}" placeholder="Filtrar donante..." class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs">
-                <select name="estado" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs">
+            <form method="get" class="flex flex-col sm:flex-row sm:flex-wrap gap-2 w-full sm:w-auto">
+                <input type="text" name="donante" value="{{ donante_q }}" placeholder="Filtrar donante..." class="px-3 py-1.5 max-lg:min-h-[44px] max-lg:text-base rounded-lg border border-slate-300 text-xs">
+                <select name="estado" class="px-3 py-1.5 max-lg:min-h-[44px] max-lg:text-base rounded-lg border border-slate-300 text-xs">
                     <option value="ACTIVO" {% if estado_q == 'ACTIVO' %}selected{% endif %}>Solo Activos</option>
                     <option value="CANCELADO" {% if estado_q == 'CANCELADO' %}selected{% endif %}>Solo Cancelados</option>
                     <option value="TODOS" {% if estado_q == 'TODOS' %}selected{% endif %}>Todos</option>
                 </select>
-                <button type="submit" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold">Filtrar</button>
+                <button type="submit" class="px-3 py-1.5 max-lg:min-h-[44px] max-lg:text-sm rounded-lg bg-slate-800 text-white text-xs font-semibold">Filtrar</button>
             </form>
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full text-left">
+            <table class="w-full min-w-[680px] text-left">
                 <thead class="bg-slate-50 text-slate-500 text-[11px] uppercase">
                     <tr>
                         <th class="py-3 px-4">Fecha</th>
@@ -175,18 +175,18 @@
 {% if request.user.is_staff %}
 <!-- Modal Cancelación con Justificación Obligatoria -->
 <div id="modal-cancel" class="hidden fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+    <div class="bg-white rounded-2xl max-w-md w-full max-lg:max-h-[90vh] max-lg:overflow-y-auto p-5 sm:p-6 shadow-2xl">
         <h3 id="modal-cancel-titulo" class="text-base font-extrabold text-slate-900">Cancelar registro</h3>
         <p id="modal-cancel-sub" class="text-xs text-slate-500 mt-1"></p>
         <form id="form-cancel" method="post" class="mt-4 space-y-4">
             {% csrf_token %}
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Justificación obligatoria (quedará en auditoría)</label>
-                <textarea name="motivo" rows="3" required placeholder="Ej. Error de captura en el peso o archivo duplicado..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
+                <textarea name="motivo" rows="3" required placeholder="Ej. Error de captura en el peso o archivo duplicado..." class="w-full px-3 py-2 max-lg:text-base rounded-xl border border-slate-300 text-xs"></textarea>
             </div>
-            <div class="flex justify-end gap-2">
-                <button type="button" onclick="cerrarModalCancel()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Volver</button>
-                <button type="submit" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Confirmar Cancelación</button>
+            <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+                <button type="button" onclick="cerrarModalCancel()" class="max-lg:min-h-[44px] px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Volver</button>
+                <button type="submit" class="max-lg:min-h-[44px] px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Confirmar Cancelación</button>
             </div>
         </form>
     </div>

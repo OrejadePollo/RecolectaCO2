@@ -8,7 +8,7 @@
         {% endif %}
     </td>
     <td class="py-3 px-4">
-        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium {% if registro.categoria_banco.es_alimento %}bg-emerald-50 text-emerald-800 border border-emerald-200{% else %}bg-slate-100 text-slate-600 border border-slate-200{% endif %}">
+        <span class="px-2.5 py-0.5 max-lg:whitespace-nowrap rounded-full text-[11px] font-medium {% if registro.categoria_banco.es_alimento %}bg-emerald-50 text-emerald-800 border border-emerald-200{% else %}bg-slate-100 text-slate-600 border border-slate-200{% endif %}">
             {{ registro.categoria_banco.nombre }}
         </span>
     </td>
@@ -25,7 +25,7 @@
     <td class="py-3 px-4 text-right">
         {% if registro.estado == 'ACTIVO' %}
         <button type="button" onclick="abrirModalCancelReg({{ registro.id }}, '{{ registro.donante.nombre|escapejs }}')"
-                class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold transition cursor-pointer">
+                class="px-2.5 py-1 max-lg:min-h-[44px] max-lg:px-3 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold transition cursor-pointer">
             Cancelar
         </button>
         {% else %}
