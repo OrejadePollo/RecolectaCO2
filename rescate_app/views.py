@@ -372,6 +372,9 @@ def ver_constancia(request, pk):
     raciones = int(round(float(constancia.peso_alimentos_kg) / 0.4)) if constancia.peso_alimentos_kg else 0
     arboles = int(round(float(constancia.co2_evitado_kg) / 21.0)) if constancia.co2_evitado_kg else 0
     km_auto = int(round(float(constancia.co2_evitado_kg) / 0.192)) if constancia.co2_evitado_kg else 0
+    # La constancia conserva su snapshot de factores: solo las calculadas con el
+    # catálogo EPA WARM v16 muestran la nota de esa metodología.
+    factores_warm = any('WARM v16' in (d.get('fuente') or '') for d in (constancia.desglose_json or []))
 
     return render(request, 'ver_constancia.html', {
         'c': constancia,
@@ -380,6 +383,7 @@ def ver_constancia(request, pk):
         'raciones': raciones,
         'arboles': arboles,
         'km_auto': km_auto,
+        'factores_warm': factores_warm,
         'lotes_fssc': constancia.lotes_fssc.all(),
     })
 
@@ -433,7 +437,7 @@ def exportar_csv(request):
             'Sí' if r.categoria_banco.es_alimento else 'No',
             f"{r.peso_kg:.3f}",
             f"{r.peso_ton:.6f}",
-            f"{r.categoria_banco.factor_emision.factor_kg_co2_por_kg:.2f}" if r.categoria_banco.es_alimento else '0.00',
+            f"{r.categoria_banco.factor_emision.factor_kg_co2_por_kg:.4f}" if r.categoria_banco.es_alimento else '0.0000',
             f"{r.co2_evitado:.3f}",
             r.get_origen_display(),
         ])

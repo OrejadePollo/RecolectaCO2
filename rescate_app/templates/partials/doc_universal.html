@@ -86,7 +86,7 @@
     <div class="mt-5">
         <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Desglose por Categoría de Alimento y Factores de Emisión</h3>
         <div class="max-sm:overflow-x-auto">
-        <table class="w-full max-sm:min-w-[560px] text-xs text-left border border-slate-200 rounded-xl overflow-hidden">
+        <table class="w-full max-sm:min-w-[760px] text-xs text-left border border-slate-200 rounded-xl overflow-hidden">
             <thead class="bg-slate-100 text-slate-600 uppercase">
                 <tr>
                     <th class="px-3 py-2">Categoría</th>
@@ -103,7 +103,7 @@
                     <td class="px-3 py-2 font-semibold">{{ item.categoria_banco }}</td>
                     <td class="px-3 py-2 text-right">{{ item.peso_kg|floatformat:2 }}</td>
                     <td class="px-3 py-2 text-right">{{ item.peso_ton|floatformat:4 }}</td>
-                    <td class="px-3 py-2 text-right">{{ item.factor|floatformat:2 }}</td>
+                    <td class="px-3 py-2 text-right">{{ item.factor|floatformat:4 }}</td>
                     <td class="px-3 py-2 text-right font-bold text-emerald-700">{{ item.co2_kg|floatformat:2 }}</td>
                     <td class="px-3 py-2 text-[11px] text-slate-500">{{ item.fuente }}</td>
                 </tr>
@@ -116,7 +116,8 @@
     <!-- Metodología, Aviso Legal y Firma -->
     <div class="mt-6 pt-5 border-t border-slate-200 flex flex-wrap items-end justify-between gap-6">
         <div class="text-[10.5px] text-slate-500 max-w-2xl space-y-1.5 leading-relaxed">
-            <p><strong>Fórmula y factores de emisión:</strong> Se aplica <em>CO₂e evitado (kg) = Peso recibido (kg) × Factor de emisión de la categoría (kg CO₂e/kg)</em>, utilizando factores promedio de literatura científica internacional y nacional (IPCC, EPA WARM, DEFRA, FAO e INECC/SEMARNAT, vigencia 2026). Los insumos no alimentarios se excluyen del cálculo de GEI.</p>
+            <p><strong>Fórmula y factores de emisión:</strong> Se aplica <em>CO₂e evitado (kg) = Peso recibido (kg) × Factor de emisión de la categoría (kg CO₂e/kg)</em>{% if factores_warm %}, con factores de EPA WARM v16 (Exhibit 1-49, columna (e), rellenos sanitarios con recuperación y quema de gas) convertidos a kg CO₂e/kg dividiendo entre 0.90718{% else %}, con los factores vigentes al momento de la emisión (ver columna «Fuente del Factor»){% endif %}. Los insumos no alimentarios se excluyen del cálculo de GEI.</p>
+            {% if factores_warm %}<p class="font-semibold text-slate-700">Factores de referencia basados en EPA WARM v16; valores de referencia no verificados por un tercero.</p>{% endif %}
             <p><strong>Aviso legal y alcance:</strong> Los valores de CO₂e evitado corresponden a una <strong>estimación informativa complementaria</strong> y <strong>no son válidos para la generación, registro o comercialización de créditos de carbono</strong> (Verra, Gold Standard, ISO 14064-2), ni sustituyen un CFDI deducible ante el SAT. Escanea el código QR o ingresa el folio <strong>{{ c.folio }}</strong> y el código <strong>{{ c.codigo_verificacion }}</strong> en <code>/verificar-constancia/</code> para validar su autenticidad.</p>
             <p class="font-semibold text-slate-700">Documento informativo de trazabilidad. Estimación no verificada por un tercero. No constituye certificación ni crédito de carbono.</p>
         </div>

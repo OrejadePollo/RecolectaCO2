@@ -45,7 +45,7 @@
     <div class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
         <h2 class="text-sm font-bold text-slate-800 mb-3">Catálogo de Factores de Emisión Vigentes</h2>
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[520px] text-xs text-left">
+            <table class="w-full min-w-[720px] text-xs text-left">
                 <thead class="bg-slate-100 text-slate-600 uppercase">
                     <tr>
                         <th class="px-3 py-2">Grupo de Emisión</th>
@@ -58,14 +58,17 @@
                     {% for f in factores %}
                     <tr>
                         <td class="px-3 py-2 font-semibold">{{ f.categoria }}</td>
-                        <td class="px-3 py-2 text-right font-bold text-emerald-700">{{ f.factor_kg_co2_por_kg|floatformat:2 }}</td>
-                        <td class="px-3 py-2 text-slate-600">{{ f.fuente }}</td>
+                        <td class="px-3 py-2 text-right font-bold text-emerald-700 whitespace-nowrap">{% if f.fuente|slice:":12" == "No se aplica" %}<span class="font-normal text-slate-400">No aplica</span>{% else %}{{ f.factor_kg_co2_por_kg|floatformat:4 }}{% endif %}</td>
+                        <td class="px-3 py-2 text-slate-600">{{ f.fuente|default:"—" }}</td>
                         <td class="px-3 py-2">{{ f.vigencia }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
+        <p class="mt-3 text-[11px] text-slate-500 leading-relaxed">
+            <strong>Metodología:</strong> CO₂e (kg) = kg del lote × factor. Factores de referencia basados en EPA WARM v16, Exhibit 1-49, columna (e) “Net GHG Emissions from Landfilling”, rellenos sanitarios con recuperación y quema de gas (MTCO₂e por tonelada corta), convertidos a kg CO₂e/kg dividiendo entre 0.90718. Las categorías no alimentarias se excluyen del cálculo. Valores de referencia no verificados por un tercero.
+        </p>
     </div>
 </div>
 <script>

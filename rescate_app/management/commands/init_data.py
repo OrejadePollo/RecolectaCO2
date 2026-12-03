@@ -19,14 +19,20 @@ class Command(BaseCommand):
                 url_base_verificacion='http://localhost',
             )
 
+        # EPA WARM v16, Exhibit 1-49, col. (e), "Landfills with LFG Recovery and
+        # Flaring" (MTCO2E/tonelada corta) / 0.90718 = kg CO2e/kg.
+        # Debe coincidir con la migración 0003_factores_epa_warm_v16, que
+        # actualiza las bases existentes (get_or_create no sobrescribe).
+        warm = 'EPA WARM v16, Exhibit 1-49 (col. e, rellenos con recuperación y quema de gas); material: {}; conversión /0.90718'
         factores = [
-            ('Carnes y embutidos', Decimal('6.10'), 'IPCC / EPA WARM / FAO'),
-            ('Lácteos', Decimal('3.20'), 'IPCC / DEFRA / FAO'),
-            ('Alimentos preparados', Decimal('2.50'), 'EPA WARM / DEFRA'),
-            ('Panadería y cereales', Decimal('1.60'), 'EPA WARM / FAO'),
-            ('Abarrotes y procesados', Decimal('1.45'), 'DEFRA / INECC'),
-            ('Frutas y verduras', Decimal('0.90'), 'IPCC / EPA WARM'),
-            ('Otros / No alimentario', Decimal('1.10'), 'INECC / SEMARNAT'),
+            ('Carnes y embutidos', Decimal('0.5953'), warm.format('Food Waste (meat only)')),
+            ('Lácteos', Decimal('0.6063'), warm.format('Dairy Products')),
+            ('Alimentos preparados', Decimal('0.6283'), warm.format('Food Waste')),
+            ('Panadería y cereales', Decimal('1.2677'), warm.format('Bread')),
+            ('Abarrotes y procesados', Decimal('0.6283'), warm.format('Food Waste (non-meat)')),
+            ('Frutas y verduras', Decimal('0.2866'), warm.format('Fruits and Vegetables')),
+            # Excluido del cálculo (HIGIENICOS tiene es_alimento=False); el valor no se aplica.
+            ('Otros / No alimentario', Decimal('1.10'), 'No se aplica: categoría excluida del cálculo de CO2e'),
         ]
         f_map = {}
         for cat, val, fuente in factores:

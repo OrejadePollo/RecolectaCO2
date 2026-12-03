@@ -34,8 +34,9 @@ class Donante(models.Model):
 
 class FactorEmision(models.Model):
     categoria = models.CharField(max_length=100, unique=True)
-    factor_kg_co2_por_kg = models.DecimalField(max_digits=6, decimal_places=2)
-    fuente = models.CharField(max_length=180, default='IPCC / EPA WARM / DEFRA / FAO / INECC')
+    # 4 decimales: los factores EPA WARM v16 convertidos a kg CO2e/kg (p. ej. 0.5953).
+    factor_kg_co2_por_kg = models.DecimalField(max_digits=8, decimal_places=4)
+    fuente = models.CharField(max_length=180, blank=True, default='')
     vigencia = models.CharField(max_length=30, default='2026')
 
     class Meta:
