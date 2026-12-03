@@ -72,8 +72,10 @@ DATABASES = {
 }
 
 # Producción (Render + Neon): si existe DATABASE_URL, se usa esa
+# (ssl_require solo aplica a bases remotas; con sqlite:// rompería la conexión)
 if os.environ.get('DATABASE_URL'):
-    DATABASES['default'] = dj_database_url.config(conn_max_age=600, ssl_require=True)
+    _es_sqlite = os.environ['DATABASE_URL'].strip().lower().startswith('sqlite')
+    DATABASES['default'] = dj_database_url.config(conn_max_age=600, ssl_require=not _es_sqlite)
 
 LANGUAGE_CODE = 'es-mx'
 TIME_ZONE = 'America/Mexico_City'
