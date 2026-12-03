@@ -1,0 +1,128 @@
+<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 print-card">
+    {% if c.estado == 'CANCELADA' %}
+    <div class="mb-5 p-3.5 rounded-xl bg-red-50 border border-red-300 text-red-800 text-xs font-bold">
+        ⚠️ CONSTANCIA CANCELADA — Motivo: {{ c.motivo_cancelacion }}
+    </div>
+    {% endif %}
+
+    <!-- Encabezado Emisor + Folio y QR -->
+    <div class="flex flex-wrap items-start justify-between gap-4 pb-5 border-b-2 border-emerald-700">
+        <div class="max-w-xl space-y-1">
+            <div class="text-[11px] font-bold uppercase tracking-widest text-emerald-700">{{ c.snapshot_banco.nombre_comercial }} · Red BAMX</div>
+            <h2 class="text-xl font-extrabold text-slate-900">Constancia de Donación y Desvío de Alimentos</h2>
+            <div class="flex flex-wrap gap-1.5 pt-0.5">
+                <span class="px-2 py-0.5 rounded bg-emerald-800 text-white text-[10px] font-bold">ISO 14001</span>
+                <span class="px-2 py-0.5 rounded bg-emerald-700 text-white text-[10px] font-bold">NIS B-1 (CINIF)</span>
+                <span class="px-2 py-0.5 rounded bg-teal-700 text-white text-[10px] font-bold">GRI 306-4</span>
+            </div>
+            <div class="text-[11px] text-slate-600 pt-2 space-y-0.5">
+                <div><strong>Razón Social:</strong> {{ c.snapshot_banco.razon_social|default:"________________________________________" }}</div>
+                <div><strong>RFC:</strong> {{ c.snapshot_banco.rfc|default:"________________" }} · <strong>Domicilio Fiscal:</strong> {{ c.snapshot_banco.domicilio_fiscal|default:"__________________________________" }}</div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <div class="text-right text-[11px] text-slate-600 space-y-0.5">
+                <div><strong>Folio:</strong> <span class="font-mono font-bold text-emerald-800">{{ c.folio }}</span></div>
+                <div><strong>Código:</strong> <span class="font-mono font-bold text-slate-900">{{ c.codigo_verificacion }}</span></div>
+                <div><strong>Emisión:</strong> {{ c.fecha_emision|date:"d/m/Y H:i" }}</div>
+                <div><strong>Periodo:</strong> {% if c.periodo_desde %}{{ c.periodo_desde|date:"d/m/Y" }} al {{ c.periodo_hasta|date:"d/m/Y" }}{% else %}—{% endif %}</div>
+            </div>
+            <img src="{{ qr_data_uri }}" alt="QR Verificación" class="w-20 h-20 rounded border border-slate-200 bg-white p-0.5">
+        </div>
+    </div>
+
+    <!-- Datos del Donante + Declaración de Destino -->
+    <div class="my-5 p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Empresa Donante</div>
+        <div class="text-lg font-extrabold text-slate-900">{{ c.snapshot_donante.nombre }}</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-slate-700">
+            <div><strong>Razón Social:</strong> {{ c.snapshot_donante.razon_social|default:"____________________________________" }}</div>
+            <div><strong>RFC:</strong> {{ c.snapshot_donante.rfc|default:"____________________" }}</div>
+        </div>
+        <div class="mt-3 p-3 rounded-xl bg-white border border-emerald-300 text-xs font-semibold text-emerald-950">
+            Declaración de destino: "{{ c.declaracion_destino }}"
+        </div>
+    </div>
+
+    <!-- Métricas Auditables vs CO2e Estimado -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 my-5">
+        <div class="md:col-span-5 p-4 rounded-xl bg-slate-50 border-2 border-emerald-700/40">
+            <div class="text-[11px] font-bold uppercase text-emerald-900">Métrica Auditable (ISO 14001 · NIS B-1 · GRI 306)</div>
+            <div class="mt-1 flex items-baseline gap-2">
+                <span class="text-3xl font-extrabold text-slate-900">{{ c.peso_alimentos_ton|floatformat:4 }}</span>
+                <span class="text-sm font-bold text-slate-600">t (toneladas métricas)</span>
+            </div>
+            <div class="text-xs text-slate-600 mt-1">Equivalente a <strong>{{ c.peso_alimentos_kg|floatformat:2 }} kg</strong> de alimento ({{ c.total_lotes }} lotes).</div>
+            {% if c.peso_no_alimentos_kg > 0 %}
+            <div class="text-[11px] text-slate-500 mt-1.5 pt-1.5 border-t border-slate-200">
+                Insumos no alimentarios (excluidos de GEI): <strong>{{ c.peso_no_alimentos_kg|floatformat:2 }} kg ({{ c.peso_no_alimentos_ton|floatformat:4 }} t)</strong>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="md:col-span-7 p-4 rounded-xl bg-emerald-50/60 border border-emerald-200">
+            <div class="text-[11px] font-bold uppercase text-emerald-800">CO₂e Evitado Estimado (Información Complementaria)</div>
+            <div class="grid grid-cols-3 gap-2.5 mt-2">
+                <div class="bg-white rounded-lg p-2.5 border border-emerald-100">
+                    <div class="text-[10px] font-bold text-emerald-700 uppercase">CO₂e Evitado</div>
+                    <div class="text-lg font-extrabold text-emerald-900">{{ c.co2_evitado_ton|floatformat:3 }} <span class="text-xs">tCO₂e</span></div>
+                    <div class="text-[10px] text-slate-500">{{ c.co2_evitado_kg|floatformat:2 }} kg</div>
+                </div>
+                <div class="bg-white rounded-lg p-2.5 border border-amber-100">
+                    <div class="text-[10px] font-bold text-amber-700 uppercase">Raciones Est.</div>
+                    <div class="text-lg font-extrabold text-amber-900">{{ raciones }}</div>
+                    <div class="text-[10px] text-slate-500">400 g / ración</div>
+                </div>
+                <div class="bg-white rounded-lg p-2.5 border border-teal-100">
+                    <div class="text-[10px] font-bold text-teal-700 uppercase">Equivalencias</div>
+                    <div class="text-xs font-bold text-teal-900 mt-1">🌳 {{ arboles }} árboles</div>
+                    <div class="text-[10px] text-slate-500">🚗 {{ km_auto }} km auto</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Desglose por categoría -->
+    <div class="mt-5">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Desglose por Categoría de Alimento y Factores de Emisión</h3>
+        <table class="w-full text-xs text-left border border-slate-200 rounded-xl overflow-hidden">
+            <thead class="bg-slate-100 text-slate-600 uppercase">
+                <tr>
+                    <th class="px-3 py-2">Categoría</th>
+                    <th class="px-3 py-2 text-right">Peso (kg)</th>
+                    <th class="px-3 py-2 text-right">Peso (t)</th>
+                    <th class="px-3 py-2 text-right">Factor (kg CO₂e/kg)</th>
+                    <th class="px-3 py-2 text-right">CO₂e Evitado (kg)</th>
+                    <th class="px-3 py-2">Fuente del Factor</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+                {% for item in c.desglose_json %}
+                <tr>
+                    <td class="px-3 py-2 font-semibold">{{ item.categoria_banco }}</td>
+                    <td class="px-3 py-2 text-right">{{ item.peso_kg|floatformat:2 }}</td>
+                    <td class="px-3 py-2 text-right">{{ item.peso_ton|floatformat:4 }}</td>
+                    <td class="px-3 py-2 text-right">{{ item.factor|floatformat:2 }}</td>
+                    <td class="px-3 py-2 text-right font-bold text-emerald-700">{{ item.co2_kg|floatformat:2 }}</td>
+                    <td class="px-3 py-2 text-[11px] text-slate-500">{{ item.fuente }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Metodología, Aviso Legal y Firma -->
+    <div class="mt-6 pt-5 border-t border-slate-200 flex flex-wrap items-end justify-between gap-6">
+        <div class="text-[10.5px] text-slate-500 max-w-2xl space-y-1.5 leading-relaxed">
+            <p><strong>Fórmula y factores de emisión:</strong> Se aplica <em>CO₂e evitado (kg) = Peso recibido (kg) × Factor de emisión de la categoría (kg CO₂e/kg)</em>, utilizando factores promedio de literatura científica internacional y nacional (IPCC, EPA WARM, DEFRA, FAO e INECC/SEMARNAT, vigencia 2026). Los insumos no alimentarios se excluyen del cálculo de GEI.</p>
+            <p><strong>Aviso legal y alcance:</strong> Los valores de CO₂e evitado corresponden a una <strong>estimación informativa complementaria</strong> y <strong>no son válidos para la generación, registro o comercialización de créditos de carbono</strong> (Verra, Gold Standard, ISO 14064-2), ni sustituyen un CFDI deducible ante el SAT. Escanea el código QR o ingresa el folio <strong>{{ c.folio }}</strong> en <code>/verificar-constancia/</code> para validar su autenticidad.</p>
+        </div>
+
+        <div class="text-center min-w-[210px] pt-6">
+            <div class="border-t border-slate-400 pt-1.5 text-xs font-bold text-slate-800">{{ c.snapshot_banco.firmante_nombre|default:"____________________________" }}</div>
+            <div class="text-[11px] text-slate-600">{{ c.snapshot_banco.firmante_cargo|default:"Responsable del Banco" }}</div>
+            <div class="text-[10px] text-slate-500">{{ c.snapshot_banco.nombre_comercial }}</div>
+        </div>
+    </div>
+</div>

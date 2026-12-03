@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-7xl mx-auto space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-extrabold text-slate-900">Bitácora de Auditoría Inmutable</h1>
+            <p class="text-xs text-slate-500">Registro automático de todas las acciones realizadas por Administradores y Capturistas ({{ total_eventos }} eventos).</p>
+        </div>
+        <form method="get" class="flex flex-wrap gap-2">
+            <input type="text" name="usuario" value="{{ usuario_q }}" placeholder="Usuario..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs">
+            <select name="modulo" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs">
+                <option value="">Todos los módulos</option>
+                {% for m in modulos %}<option value="{{ m }}" {% if modulo_q == m %}selected{% endif %}>{{ m }}</option>{% endfor %}
+            </select>
+            <button type="submit" class="px-4 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">Filtrar</button>
+        </form>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+                <thead class="bg-slate-50 text-slate-500 uppercase">
+                    <tr>
+                        <th class="px-4 py-3">Fecha / Hora</th>
+                        <th class="px-4 py-3">Usuario</th>
+                        <th class="px-4 py-3">Módulo</th>
+                        <th class="px-4 py-3">Acción</th>
+                        <th class="px-4 py-3">Detalle / Justificación</th>
+                        <th class="px-4 py-3">IP</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for e in eventos %}
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="px-4 py-2.5 whitespace-nowrap text-slate-500">{{ e.fecha_hora|date:"d/m/Y H:i:s" }}</td>
+                        <td class="px-4 py-2.5">
+                            <span class="font-bold text-slate-800">{{ e.username_snapshot }}</span>
+                            <span class="text-[10px] text-slate-400 block">{{ e.rol_usuario }}</span>
+                        </td>
+                        <td class="px-4 py-2.5">{{ e.modulo }}</td>
+                        <td class="px-4 py-2.5">
+                            <span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold {% if 'CANCELAR' in e.accion %}bg-red-100 text-red-700{% else %}bg-emerald-50 text-emerald-800{% endif %}">
+                                {{ e.accion }}
+                            </span>
+                        </td>
+                        <td class="px-4 py-2.5 text-slate-700">{{ e.detalle }}</td>
+                        <td class="px-4 py-2.5 font-mono text-[11px] text-slate-400">{{ e.ip_address }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="py-8 text-center text-slate-400">Sin eventos registrados.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

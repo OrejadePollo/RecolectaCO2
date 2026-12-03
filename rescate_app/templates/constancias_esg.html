@@ -1,0 +1,273 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="no-print mb-6">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900">Reportes de Impacto y Constancias ESG</h1>
+            <p class="text-sm text-slate-500 mt-0.5">Emisión de constancias alineadas a la Norma de Información de Sostenibilidad NIS B-1 (CINIF) con folio consecutivo y código verificable.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            {% if request.user.is_staff %}
+            <button type="button" onclick="abrirModal('modal-config-banco')"
+                    class="px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-xl text-xs font-semibold shadow-sm transition cursor-pointer">
+                🏛️ Datos del Banco
+            </button>
+            {% endif %}
+            <a href="/verificar-constancia/" target="_blank"
+               class="px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-xl text-xs font-semibold shadow-sm transition">
+                🔍 Validador de Folios
+            </a>
+            <a href="/exportar-csv/?donante={{ donante_filtro|urlencode }}&desde={{ desde }}&hasta={{ hasta }}"
+               class="px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-xl text-xs font-semibold shadow-sm transition">
+                📥 Exportar CSV
+            </a>
+            <button onclick="window.print()"
+                    class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-semibold shadow-md shadow-emerald-700/20 transition cursor-pointer">
+                🖨️ Imprimir / Guardar PDF
+            </button>
+        </div>
+    </div>
+
+    {% if msg_esg %}
+    <div class="mb-4 p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-sm font-medium">✅ {{ msg_esg }}</div>
+    {% endif %}
+    {% if err_esg %}
+    <div class="mb-4 p-3.5 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm font-medium">⚠️ {{ err_esg }}</div>
+    {% endif %}
+
+    <form method="get" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+        <div class="md:col-span-5">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Empresa Donante (Modo Constancia ESG)</label>
+            <select name="donante" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-emerald-600 outline-none">
+                <option value="">— Reporte General del Banco (Todos los donantes) —</option>
+                {% for d in donantes %}
+                <option value="{{ d.nombre }}" {% if donante_filtro == d.nombre %}selected{% endif %}>{{ d.nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="md:col-span-2">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Desde</label>
+            <input type="date" name="desde" value="{{ desde }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
+        </div>
+        <div class="md:col-span-2">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Hasta</label>
+            <input type="date" name="hasta" value="{{ hasta }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
+        </div>
+        <div class="md:col-span-3 flex gap-2">
+            <button type="submit" class="flex-1 py-2 px-4 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-sm font-semibold transition cursor-pointer">Aplicar filtro</button>
+            {% if donante_filtro or desde or hasta %}
+            <a href="/constancias-esg/" class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium transition">Limpiar</a>
+            {% endif %}
+        </div>
+    </form>
+
+    {% if donante_obj %}
+    <div class="mt-4 p-4 rounded-2xl bg-emerald-900 text-white flex flex-wrap items-center justify-between gap-4 shadow-sm">
+        <div>
+            <div class="text-xs text-emerald-300 font-semibold uppercase">Vista previa de Constancia ESG · {{ donante_obj.nombre }}</div>
+            <div class="text-sm text-emerald-50 mt-0.5">
+                Al emitirla se generará un folio consecutivo oficial, un código SHA-256 verificable y quedará archivada en el historial.
+            </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            {% if request.user.is_staff %}
+            <button type="button" onclick="abrirModal('modal-donante-fiscal')"
+                    class="px-3.5 py-2 bg-emerald-800 hover:bg-emerald-700 text-emerald-100 border border-emerald-600 rounded-xl text-xs font-semibold transition cursor-pointer">
+                ✏️ Datos Fiscales del Donante
+            </button>
+            {% endif %}
+            {% if total_lotes > 0 %}
+            <form method="post" action="/constancias-esg/emitir/">
+                {% csrf_token %}
+                <input type="hidden" name="donante_id" value="{{ donante_obj.id }}">
+                <input type="hidden" name="desde" value="{{ desde }}">
+                <input type="hidden" name="hasta" value="{{ hasta }}">
+                <button type="submit" class="px-4 py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl text-xs font-bold shadow-sm transition cursor-pointer">
+                    📜 Emitir y Guardar Constancia Oficial
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Documento imprimible -->
+{% include 'partials/documento_constancia_esg.html' %}
+
+<!-- Historial de constancias oficiales emitidas -->
+<div class="no-print mt-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+            <h3 class="text-base font-bold text-slate-800">Historial de Constancias Oficiales Emitidas ({{ constancias_emitidas|length }})</h3>
+            <p class="text-xs text-slate-500">Registro inmutable de documentos emitidos con folio consecutivo y código de verificación.</p>
+        </div>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase">
+                <tr>
+                    <th class="py-3 px-4">Folio y Código</th>
+                    <th class="py-3 px-4">Empresa Donante</th>
+                    <th class="py-3 px-4">Periodo</th>
+                    <th class="py-3 px-4 text-right">Alimento (t)</th>
+                    <th class="py-3 px-4 text-right">CO₂e Est. (t)</th>
+                    <th class="py-3 px-4">Estado</th>
+                    <th class="py-3 px-4 text-right">Acciones</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for c in constancias_emitidas %}
+                <tr class="hover:bg-slate-50/70 {% if c.estado == 'ANULADA' %}bg-slate-50 text-slate-400{% endif %}">
+                    <td class="py-3 px-4">
+                        <div class="font-mono font-bold {% if c.estado == 'ANULADA' %}line-through text-slate-500{% else %}text-emerald-800{% endif %}">{{ c.folio }}</div>
+                        <div class="font-mono text-[10px] text-slate-500">{{ c.codigo_verificacion }}</div>
+                    </td>
+                    <td class="py-3 px-4">
+                        <div class="font-semibold text-slate-800">{{ c.donante_nombre_operativo }}</div>
+                        <div class="text-[11px] text-slate-400">Emitida por {{ c.emitida_por.username|default:"Sistema" }} · {{ c.fecha_emision|date:"d/m/Y H:i" }}</div>
+                        {% if c.estado == 'ANULADA' %}
+                        <div class="text-[11px] text-red-600 mt-0.5">Anulada: "{{ c.motivo_anulacion }}"</div>
+                        {% endif %}
+                    </td>
+                    <td class="py-3 px-4 whitespace-nowrap">{{ c.periodo_desde|date:"d/m/Y" }} - {{ c.periodo_hasta|date:"d/m/Y" }}</td>
+                    <td class="py-3 px-4 text-right font-semibold">{{ c.peso_alimentos_ton|floatformat:4 }} t</td>
+                    <td class="py-3 px-4 text-right font-semibold text-emerald-700">{{ c.co2_evitado_ton|floatformat:3 }} t</td>
+                    <td class="py-3 px-4">
+                        {% if c.estado == 'VIGENTE' %}
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">VIGENTE</span>
+                        {% else %}
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700">ANULADA</span>
+                        {% endif %}
+                    </td>
+                    <td class="py-3 px-4 text-right whitespace-nowrap space-x-1.5">
+                        <a href="/constancias-esg/ver/{{ c.folio }}/" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-800 text-slate-700 font-semibold transition">
+                            Ver / PDF
+                        </a>
+                        {% if request.user.is_staff and c.estado == 'VIGENTE' %}
+                        <button type="button" onclick="abrirModalAnularConstancia('{{ c.id }}', '{{ c.folio }}')"
+                                class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 font-semibold transition cursor-pointer">
+                            Anular
+                        </button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="py-6 text-center text-slate-400">Aún no se han emitido constancias oficiales. Selecciona un donante arriba y haz clic en "Emitir y Guardar Constancia Oficial".</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if request.user.is_staff %}
+<!-- Modal: Configuración Institucional del Banco -->
+<div id="modal-config-banco" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full p-6 border border-slate-200">
+        <h3 class="text-lg font-bold text-slate-900">Datos Institucionales del Banco de Alimentos</h3>
+        <p class="text-xs text-slate-500 mt-0.5">Campos opcionales. Si los dejas vacíos, aparecerán como líneas en blanco en la Constancia ESG.</p>
+        <form method="post" action="/constancias-esg/config-banco/" class="mt-4 space-y-3">
+            {% csrf_token %}
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre comercial</label>
+                <input type="text" name="nombre_comercial" value="{{ config_banco.nombre_comercial }}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Razón social oficial (A.C.)</label>
+                <input type="text" name="razon_social" value="{{ config_banco.razon_social }}" placeholder="Opcional" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">RFC</label>
+                    <input type="text" name="rfc" value="{{ config_banco.rfc }}" placeholder="Opcional" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm uppercase">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">No. Donataria Autorizada</label>
+                    <input type="text" name="donataria_autorizada" value="{{ config_banco.donataria_autorizada }}" placeholder="Opcional" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Domicilio fiscal</label>
+                <input type="text" name="domicilio_fiscal" value="{{ config_banco.domicilio_fiscal }}" placeholder="Opcional" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre de quien firma</label>
+                    <input type="text" name="nombre_firmante" value="{{ config_banco.nombre_firmante }}" placeholder="Opcional" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Cargo del firmante</label>
+                    <input type="text" name="cargo_firmante" value="{{ config_banco.cargo_firmante }}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-3">
+                <button type="button" onclick="cerrarModal('modal-config-banco')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 text-sm font-medium cursor-pointer">Cancelar</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold cursor-pointer">Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if donante_obj %}
+<!-- Modal: Datos Fiscales del Donante -->
+<div id="modal-donante-fiscal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-200">
+        <h3 class="text-lg font-bold text-slate-900">Datos Fiscales del Donante</h3>
+        <p class="text-xs text-slate-500 mt-0.5">Sucursal / Registro Excel: <strong>{{ donante_obj.nombre }}</strong></p>
+        <form method="post" action="/constancias-esg/donante-fiscal/{{ donante_obj.id }}/" class="mt-4 space-y-3">
+            {% csrf_token %}
+            <input type="hidden" name="desde" value="{{ desde }}">
+            <input type="hidden" name="hasta" value="{{ hasta }}">
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Razón social oficial</label>
+                <input type="text" name="razon_social" value="{{ donante_obj.razon_social }}" placeholder="Ej. NUEVA WAL-MART DE MEXICO S. DE R.L. DE C.V." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">RFC</label>
+                <input type="text" name="rfc" value="{{ donante_obj.rfc }}" placeholder="Ej. NWM9709244W4" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm uppercase">
+            </div>
+            <div class="flex justify-end gap-2 pt-3">
+                <button type="button" onclick="cerrarModal('modal-donante-fiscal')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 text-sm font-medium cursor-pointer">Cancelar</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold cursor-pointer">Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<!-- Modal: Anular Constancia Emitida -->
+<div id="modal-anular-constancia" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-200">
+        <h3 class="text-lg font-bold text-slate-900">Anular Constancia ESG</h3>
+        <p class="text-xs text-slate-600 mt-1">La constancia <strong id="anular-folio-txt"></strong> quedará marcada como <strong>ANULADA</strong> en el historial y en el validador de folios.</p>
+        <form id="form-anular-constancia" method="post" class="mt-4 space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Motivo de anulación (obligatorio)</label>
+                <input type="text" name="motivo" required maxlength="250" placeholder="Ej. Corrección de razón social o periodo" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+            </div>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="cerrarModal('modal-anular-constancia')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 text-sm font-medium cursor-pointer">Cancelar</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold cursor-pointer">Confirmar anulación</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<script>
+    function abrirModal(id) {
+        const m = document.getElementById(id);
+        if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+    function cerrarModal(id) {
+        const m = document.getElementById(id);
+        if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+    function abrirModalAnularConstancia(id, folio) {
+        document.getElementById('anular-folio-txt').textContent = folio;
+        document.getElementById('form-anular-constancia').action = '/constancias-esg/anular/' + id + '/';
+        abrirModal('modal-anular-constancia');
+    }
+</script>
+{% endblock %}

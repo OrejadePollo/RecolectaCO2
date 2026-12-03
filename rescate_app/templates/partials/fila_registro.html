@@ -1,0 +1,36 @@
+<tr id="fila-{{ registro.id }}" class="hover:bg-slate-50/80 transition {% if registro.estado == 'CANCELADO' %}bg-red-50/40 text-slate-400{% endif %}">
+    <td class="py-3 px-4 whitespace-nowrap text-xs">{{ registro.fecha|date:"Y-m-d" }}</td>
+    <td class="py-3 px-4">
+        <div class="font-semibold text-slate-800 text-xs">{{ registro.donante.nombre }}</div>
+        {% if registro.etiqueta %}<div class="text-[11px] text-slate-400">{{ registro.etiqueta }}</div>{% endif %}
+        {% if registro.estado == 'CANCELADO' %}
+        <div class="text-[10px] text-red-600 mt-0.5">Cancelado por {{ registro.cancelado_por.username }}: {{ registro.motivo_cancelacion }}</div>
+        {% endif %}
+    </td>
+    <td class="py-3 px-4">
+        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium {% if registro.categoria_banco.es_alimento %}bg-emerald-50 text-emerald-800 border border-emerald-200{% else %}bg-slate-100 text-slate-600 border border-slate-200{% endif %}">
+            {{ registro.categoria_banco.nombre }}
+        </span>
+    </td>
+    <td class="py-3 px-4 text-right font-medium text-xs">{{ registro.peso_kg|floatformat:2 }} kg</td>
+    <td class="py-3 px-4 text-right font-bold text-xs text-emerald-700">
+        {% if registro.categoria_banco.es_alimento %}{{ registro.co2_evitado|floatformat:2 }} kg{% else %}<span class="text-slate-400 font-normal">No alimentario</span>{% endif %}
+    </td>
+    <td class="py-3 px-4">
+        <span class="px-2 py-0.5 rounded text-[10px] font-bold {% if registro.estado == 'ACTIVO' %}bg-emerald-100 text-emerald-800{% else %}bg-red-100 text-red-700{% endif %}">
+            {{ registro.estado }}
+        </span>
+    </td>
+    {% if request.user.is_staff %}
+    <td class="py-3 px-4 text-right">
+        {% if registro.estado == 'ACTIVO' %}
+        <button type="button" onclick="abrirModalCancelReg({{ registro.id }}, '{{ registro.donante.nombre|escapejs }}')"
+                class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold transition cursor-pointer">
+            Cancelar
+        </button>
+        {% else %}
+        <span class="text-[11px] text-slate-400">—</span>
+        {% endif %}
+    </td>
+    {% endif %}
+</tr>

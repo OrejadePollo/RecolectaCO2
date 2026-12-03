@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-7xl mx-auto space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-extrabold text-slate-900">Registro de Lotes</h1>
+            <p class="text-xs text-slate-500">Captura manual o importación masiva del Excel oficial BAMX (bitácora inmutable sin borrado físico).</p>
+        </div>
+    </div>
+
+    <!-- Tarjeta con pestañas Captura Manual / Importar Excel -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="flex border-b border-slate-200 bg-slate-50/70">
+            <a href="?tab=manual" class="px-6 py-3.5 text-sm font-bold border-b-2 transition {% if tab_activa != 'excel' %}border-emerald-700 text-emerald-800 bg-white{% else %}border-transparent text-slate-500 hover:text-slate-700{% endif %}">
+                ✍️ Captura Manual
+            </a>
+            <a href="?tab=excel" class="px-6 py-3.5 text-sm font-bold border-b-2 transition {% if tab_activa == 'excel' %}border-emerald-700 text-emerald-800 bg-white{% else %}border-transparent text-slate-500 hover:text-slate-700{% endif %}">
+                📥 Importar Excel (.xlsx)
+            </a>
+        </div>
+
+        {% if tab_activa != 'excel' %}
+        <form method="post" hx-post="{% url 'registro_lotes' %}" hx-target="#tbody-registros" hx-swap="afterbegin" class="p-6 grid grid-cols-1 md:grid-cols-6 gap-4 items-end">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="manual">
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Fecha</label>
+                <input type="date" name="fecha" value="{{ hoy }}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+            </div>
+            <div class="md:col-span-2">
+                <label class="block text-xs font-bold text-slate-600 mb-1">Empresa Donante</label>
+                <input type="text" name="donante" list="lista-donantes" placeholder="Ej. SAMS BOCA DEL RIO" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                <datalist id="lista-donantes">
+                    {% for d in donantes %}<option value="{{ d.nombre }}">{% endfor %}
+                </datalist>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Categoría BAMX</label>
+                <select name="categoria_banco" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    {% for c in categorias %}
+                    <option value="{{ c.id }}">{{ c.nombre }}{% if not c.es_alimento %} (No alim.){% endif %}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Peso (kg)</label>
+                <input type="number" step="0.01" min="0.01" name="peso_kg" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+            </div>
+            <div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition cursor-pointer">
+                    + Registrar
+                </button>
+            </div>
+            <div class="md:col-span-6">
+                <input type="text" name="etiqueta" placeholder="Observaciones opcionales (cadena de frío, recibo, notas...)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+            </div>
+        </form>
+        {% else %}
+        <div class="p-6 space-y-6">
+            <form method="post" enctype="multipart/form-data" class="flex flex-wrap items-end gap-4">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="excel">
+                <div class="flex-1 min-w-[260px]">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Archivo Excel BAMX (.xlsx)</label>
+                    <input type="file" name="archivo_excel" accept=".xlsx" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-slate-50">
+                </div>
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition cursor-pointer">
+                    Importar Archivo
+                </button>
+            </form>
+
+            {% if error_importacion %}
+            <div class="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">{{ error_importacion }}</div>
+            {% endif %}
+            {% if resumen_importacion %}
+            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs">
+                <strong>Importación completada:</strong> {{ resumen_importacion.archivo_nombre }} ·
+                {{ resumen_importacion.registros_creados }} creados, {{ resumen_importacion.registros_actualizados }} actualizados ·
+                <strong>{{ resumen_importacion.total_kg|floatformat:2 }} kg</strong> · <strong>{{ resumen_importacion.total_co2_kg|floatformat:2 }} kg CO₂e</strong>.
+            </div>
+            {% endif %}
+
+            <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Historial completo de importaciones (SHA-256)</h3>
+                <div class="max-h-64 overflow-y-auto border border-slate-200 rounded-xl">
+                    <table class="w-full text-xs text-left">
+                        <thead class="bg-slate-100 text-slate-600 sticky top-0">
+                            <tr>
+                                <th class="px-3 py-2">Fecha</th>
+                                <th class="px-3 py-2">Archivo</th>
+                                <th class="px-3 py-2">Usuario</th>
+                                <th class="px-3 py-2 text-right">Peso (kg)</th>
+                                <th class="px-3 py-2">Estado</th>
+                                {% if request.user.is_staff %}<th class="px-3 py-2 text-right">Acción</th>{% endif %}
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200">
+                            {% for imp in importaciones %}
+                            <tr>
+                                <td class="px-3 py-2 whitespace-nowrap">{{ imp.fecha_importacion|date:"d/m/Y H:i" }}</td>
+                                <td class="px-3 py-2">
+                                    <div class="font-semibold text-slate-800">{{ imp.archivo_nombre }}</div>
+                                    {% if imp.estado == 'CANCELADO' %}
+                                    <div class="text-[10px] text-red-600">Cancelado por {{ imp.cancelado_por.username }}: {{ imp.motivo_cancelacion }}</div>
+                                    {% endif %}
+                                </td>
+                                <td class="px-3 py-2">{{ imp.usuario.username }}</td>
+                                <td class="px-3 py-2 text-right font-semibold">{{ imp.total_kg|floatformat:2 }}</td>
+                                <td class="px-3 py-2">
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold {% if imp.estado == 'ACTIVO' %}bg-emerald-100 text-emerald-800{% else %}bg-red-100 text-red-700{% endif %}">
+                                        {{ imp.estado }}
+                                    </span>
+                                </td>
+                                {% if request.user.is_staff %}
+                                <td class="px-3 py-2 text-right">
+                                    {% if imp.estado == 'ACTIVO' %}
+                                    <button type="button" onclick="abrirModalCancelImp({{ imp.id }}, '{{ imp.archivo_nombre|escapejs }}')"
+                                            class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 font-semibold cursor-pointer">
+                                        Cancelar
+                                    </button>
+                                    {% else %}—{% endif %}
+                                </td>
+                                {% endif %}
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">Sin importaciones registradas.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Bitácora de registros -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-sm font-bold text-slate-800">Bitácora de Lotes ({{ total_registros }} registros)</h2>
+            <form method="get" class="flex flex-wrap gap-2">
+                <input type="text" name="donante" value="{{ donante_q }}" placeholder="Filtrar donante..." class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs">
+                <select name="estado" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs">
+                    <option value="ACTIVO" {% if estado_q == 'ACTIVO' %}selected{% endif %}>Solo Activos</option>
+                    <option value="CANCELADO" {% if estado_q == 'CANCELADO' %}selected{% endif %}>Solo Cancelados</option>
+                    <option value="TODOS" {% if estado_q == 'TODOS' %}selected{% endif %}>Todos</option>
+                </select>
+                <button type="submit" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold">Filtrar</button>
+            </form>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead class="bg-slate-50 text-slate-500 text-[11px] uppercase">
+                    <tr>
+                        <th class="py-3 px-4">Fecha</th>
+                        <th class="py-3 px-4">Donante</th>
+                        <th class="py-3 px-4">Categoría</th>
+                        <th class="py-3 px-4 text-right">Peso</th>
+                        <th class="py-3 px-4 text-right">CO₂e Evitado</th>
+                        <th class="py-3 px-4">Estado</th>
+                        {% if request.user.is_staff %}<th class="py-3 px-4 text-right">Acción</th>{% endif %}
+                    </tr>
+                </thead>
+                <tbody id="tbody-registros" class="divide-y divide-slate-100">
+                    {% for registro in registros %}
+                        {% include 'partials/fila_registro.html' %}
+                    {% empty %}
+                    <tr><td colspan="7" class="py-8 text-center text-xs text-slate-400">No hay registros para mostrar.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% if request.user.is_staff %}
+<!-- Modal Cancelación con Justificación Obligatoria -->
+<div id="modal-cancel" class="hidden fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+        <h3 id="modal-cancel-titulo" class="text-base font-extrabold text-slate-900">Cancelar registro</h3>
+        <p id="modal-cancel-sub" class="text-xs text-slate-500 mt-1"></p>
+        <form id="form-cancel" method="post" class="mt-4 space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Justificación obligatoria (quedará en auditoría)</label>
+                <textarea name="motivo" rows="3" required placeholder="Ej. Error de captura en el peso o archivo duplicado..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="cerrarModalCancel()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Volver</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Confirmar Cancelación</button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+function abrirModalCancelReg(id, nombre) {
+    document.getElementById('modal-cancel-titulo').textContent = 'Cancelar Registro #' + id;
+    document.getElementById('modal-cancel-sub').textContent = 'Donante: ' + nombre + '. El registro no se eliminará, solo pasará a estado CANCELADO.';
+    document.getElementById('form-cancel').action = '/cancelar-registro/' + id + '/';
+    document.getElementById('modal-cancel').classList.remove('hidden');
+}
+function abrirModalCancelImp(id, archivo) {
+    document.getElementById('modal-cancel-titulo').textContent = 'Cancelar Importación Excel';
+    document.getElementById('modal-cancel-sub').textContent = 'Archivo: ' + archivo + '. Todos sus lotes pasarán a CANCELADO.';
+    document.getElementById('form-cancel').action = '/cancelar-importacion/' + id + '/';
+    document.getElementById('modal-cancel').classList.remove('hidden');
+}
+function cerrarModalCancel() {
+    document.getElementById('modal-cancel').classList.add('hidden');
+}
+</script>
+{% endif %}
+{% endblock %}

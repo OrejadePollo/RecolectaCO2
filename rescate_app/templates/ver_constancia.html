@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-4">
+    <div class="no-print flex items-center justify-between">
+        <a href="{% url 'constancias' %}" class="text-xs font-bold text-slate-600 hover:text-slate-900">← Volver a Constancias</a>
+        <button onclick="window.print()" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow cursor-pointer">
+            🖨️ Imprimir / Guardar PDF
+        </button>
+    </div>
+
+    {% if c.tipo == 'FSSC_22000' %}
+        {% include 'partials/doc_fssc.html' %}
+    {% else %}
+        {% include 'partials/doc_universal.html' %}
+    {% endif %}
+</div>
+{% endblock %}

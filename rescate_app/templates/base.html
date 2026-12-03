@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Rescate CO₂e · BAMX Veracruz{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; }
+            main { padding: 0 !important; margin: 0 !important; }
+            .print-card { border: none !important; box-shadow: none !important; padding: 0 !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+<div class="min-h-screen flex">
+    <aside class="no-print w-64 bg-gradient-to-b from-emerald-950 via-emerald-900 to-teal-900 text-white flex flex-col justify-between sticky top-0 h-screen flex-shrink-0 shadow-xl">
+        <div class="p-6">
+            <div class="flex items-center gap-3 pb-6 border-b border-emerald-800/70">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-xl">🌱</div>
+                <div>
+                    <div class="font-bold text-base tracking-tight">Rescate CO₂e</div>
+                    <div class="text-[11px] text-emerald-300">BAMX Veracruz</div>
+                </div>
+            </div>
+
+            <nav class="mt-6 space-y-1.5 text-sm">
+                <a href="{% url 'registro_lotes' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {% if request.resolver_match.url_name == 'registro_lotes' %}bg-emerald-700/80 text-white font-semibold shadow-sm{% else %}text-emerald-100 hover:bg-emerald-800/60{% endif %}">
+                    <span>📦</span><span>Registro de Lotes</span>
+                </a>
+                <a href="{% url 'motor_calculo' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {% if request.resolver_match.url_name == 'motor_calculo' %}bg-emerald-700/80 text-white font-semibold shadow-sm{% else %}text-emerald-100 hover:bg-emerald-800/60{% endif %}">
+                    <span>📊</span><span>Motor de Cálculo</span>
+                </a>
+                <a href="{% url 'constancias' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {% if 'constancia' in request.resolver_match.url_name %}bg-emerald-700/80 text-white font-semibold shadow-sm{% else %}text-emerald-100 hover:bg-emerald-800/60{% endif %}">
+                    <span>📄</span><span>Constancias</span>
+                </a>
+                <a href="{% url 'auditoria' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {% if request.resolver_match.url_name == 'auditoria' %}bg-emerald-700/80 text-white font-semibold shadow-sm{% else %}text-emerald-100 hover:bg-emerald-800/60{% endif %}">
+                    <span>🛡️</span><span>Bitácora Auditoría</span>
+                </a>
+                {% if request.user.is_staff %}
+                <a href="{% url 'cuentas' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {% if request.resolver_match.url_name == 'cuentas' %}bg-emerald-700/80 text-white font-semibold shadow-sm{% else %}text-emerald-100 hover:bg-emerald-800/60{% endif %}">
+                    <span>👥</span><span>Cuentas de Acceso</span>
+                </a>
+                {% endif %}
+                <a href="{% url 'verificar_constancia' %}" target="_blank" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-emerald-200 hover:bg-emerald-800/60 transition">
+                    <span>🔍</span><span>Verificador Público</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="p-5 border-t border-emerald-800/70 bg-emerald-950/40">
+            <div class="text-xs text-emerald-300 uppercase tracking-wider font-semibold">
+                {% if request.user.is_staff %}Administrador{% else %}Capturista{% endif %}
+            </div>
+            <div class="text-sm font-bold text-white truncate mt-0.5">{{ request.user.username }}</div>
+            <a href="{% url 'logout' %}" class="mt-3 block text-center text-xs font-semibold py-2 rounded-lg bg-emerald-800/80 hover:bg-red-600/80 text-white transition">
+                Cerrar sesión
+            </a>
+        </div>
+    </aside>
+
+    <main class="flex-1 p-6 md:p-8 overflow-x-hidden">
+        {% if messages %}
+        <div class="no-print mb-5 space-y-2">
+            {% for msg in messages %}
+            <div class="px-4 py-3 rounded-xl text-sm font-medium border {% if msg.tags == 'error' %}bg-red-50 text-red-800 border-red-200{% else %}bg-emerald-50 text-emerald-800 border-emerald-200{% endif %}">
+                {{ msg }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+</div>
+</body>
+</html>

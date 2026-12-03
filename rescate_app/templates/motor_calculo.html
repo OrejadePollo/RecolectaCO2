@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-7xl mx-auto space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-extrabold text-slate-900">Motor de Cálculo Ambiental</h1>
+            <p class="text-xs text-slate-500">Cuantificación en toneladas métricas y estimación de CO₂e evitado (insumos no alimentarios excluidos de GEI).</p>
+        </div>
+        <form method="get" class="flex flex-wrap items-center gap-2 bg-white p-2 rounded-xl border border-slate-200">
+            <input type="date" name="desde" value="{{ desde }}" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs">
+            <span class="text-xs text-slate-400">a</span>
+            <input type="date" name="hasta" value="{{ hasta }}" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs">
+            <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-bold">Filtrar</button>
+        </form>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="text-xs font-bold text-slate-500 uppercase">Alimento Rescatado</div>
+            <div class="text-2xl font-extrabold text-slate-900 mt-1">{{ resumen.peso_alimentos_ton|floatformat:3 }} <span class="text-sm font-semibold text-slate-500">t</span></div>
+            <div class="text-xs text-slate-500 mt-0.5">{{ resumen.peso_alimentos_kg|floatformat:2 }} kg</div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-emerald-200 shadow-sm bg-emerald-50/40">
+            <div class="text-xs font-bold text-emerald-700 uppercase">CO₂e Evitado Estimado</div>
+            <div class="text-2xl font-extrabold text-emerald-900 mt-1">{{ resumen.co2_evitado_ton|floatformat:3 }} <span class="text-sm font-semibold">tCO₂e</span></div>
+            <div class="text-xs text-emerald-700 mt-0.5">{{ resumen.co2_evitado_kg|floatformat:2 }} kg CO₂e</div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="text-xs font-bold text-slate-500 uppercase">Insumos No Alimentarios</div>
+            <div class="text-2xl font-extrabold text-slate-800 mt-1">{{ resumen.peso_no_alimentos_ton|floatformat:3 }} <span class="text-sm font-semibold text-slate-500">t</span></div>
+            <div class="text-xs text-slate-400 mt-0.5">{{ resumen.peso_no_alimentos_kg|floatformat:2 }} kg (excluidos GEI)</div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="text-xs font-bold text-slate-500 uppercase">Lotes Activos</div>
+            <div class="text-2xl font-extrabold text-slate-900 mt-1">{{ resumen.total_lotes }}</div>
+            <div class="text-xs text-amber-700 mt-0.5">≈ {{ resumen.raciones_estimadas }} raciones</div>
+        </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <h2 class="text-sm font-bold text-slate-800 mb-4">Comparativa por Categoría (kg rescatados vs. kg CO₂e evitado)</h2>
+        <canvas id="graficaMotor" height="100"></canvas>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <h2 class="text-sm font-bold text-slate-800 mb-3">Catálogo de Factores de Emisión Vigentes</h2>
+        <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+                <thead class="bg-slate-100 text-slate-600 uppercase">
+                    <tr>
+                        <th class="px-3 py-2">Grupo de Emisión</th>
+                        <th class="px-3 py-2 text-right">Factor (kg CO₂e/kg)</th>
+                        <th class="px-3 py-2">Fuentes</th>
+                        <th class="px-3 py-2">Vigencia</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                    {% for f in factores %}
+                    <tr>
+                        <td class="px-3 py-2 font-semibold">{{ f.categoria }}</td>
+                        <td class="px-3 py-2 text-right font-bold text-emerald-700">{{ f.factor_kg_co2_por_kg|floatformat:2 }}</td>
+                        <td class="px-3 py-2 text-slate-600">{{ f.fuente }}</td>
+                        <td class="px-3 py-2">{{ f.vigencia }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script>
+new Chart(document.getElementById('graficaMotor'), {
+    type: 'bar',
+    data: {
+        labels: {{ labels_json|safe }},
+        datasets: [
+            { label: 'Alimento (kg)', data: {{ pesos_json|safe }}, backgroundColor: '#047857', borderRadius: 6 },
+            { label: 'CO₂e Evitado (kg)', data: {{ co2s_json|safe }}, backgroundColor: '#14b8a6', borderRadius: 6 }
+        ]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'top' } } }
+});
+</script>
+{% endblock %}

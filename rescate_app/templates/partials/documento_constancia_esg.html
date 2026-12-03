@@ -1,0 +1,262 @@
+<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 print-card relative overflow-hidden">
+    {% if doc.estado == 'ANULADA' %}
+    <div class="mb-5 p-3.5 rounded-xl bg-red-50 border border-red-300 text-red-800 text-xs font-semibold">
+        ⚠️ CONSTANCIA ANULADA — Motivo: {{ doc.motivo_anulacion }}
+    </div>
+    {% endif %}
+
+    <!-- BLOQUE 1 y 3: Identificación del Emisor + Control Documental -->
+    <div class="flex flex-wrap items-start justify-between gap-4 pb-5 border-b-2 border-emerald-700">
+        <div class="flex items-start gap-4 max-w-xl">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-3xl flex-shrink-0">🌱</div>
+            <div>
+                <div class="text-[11px] font-bold uppercase tracking-widest text-emerald-700">
+                    {{ doc.banco_nombre_comercial }} · Red BAMX
+                </div>
+                <h2 class="text-xl font-bold text-slate-900 mt-0.5 leading-snug">
+                    {% if doc.es_constancia_donante %}
+                        Constancia de Sostenibilidad ESG (Base NIS B-1)
+                    {% else %}
+                        Reporte Interno de Sostenibilidad ESG (Base NIS B-1)
+                    {% endif %}
+                </h2>
+                <div class="text-[11px] font-medium text-emerald-800 mt-0.5">
+                    Evidencia documental para Indicadores Básicos de Sostenibilidad (IBSO) · CINIF
+                </div>
+                <div class="text-[11px] text-slate-600 mt-1.5 space-y-0.5">
+                    <div>
+                        <span class="font-semibold text-slate-700">Razón Social:</span>
+                        {% if doc.banco_razon_social %}{{ doc.banco_razon_social }}{% else %}<span class="inline-block w-48 border-b border-slate-300 align-middle">&nbsp;</span>{% endif %}
+                    </div>
+                    <div class="flex flex-wrap gap-x-4 gap-y-0.5">
+                        <span>
+                            <span class="font-semibold text-slate-700">RFC:</span>
+                            {% if doc.banco_rfc %}{{ doc.banco_rfc }}{% else %}<span class="inline-block w-28 border-b border-slate-300 align-middle">&nbsp;</span>{% endif %}
+                        </span>
+                        <span>
+                            <span class="font-semibold text-slate-700">Domicilio Fiscal:</span>
+                            {% if doc.banco_domicilio %}{{ doc.banco_domicilio }}{% else %}<span class="inline-block w-44 border-b border-slate-300 align-middle">&nbsp;</span>{% endif %}
+                        </span>
+                    </div>
+                    {% if doc.banco_donataria %}
+                    <div><span class="font-semibold text-slate-700">Donataria Autorizada:</span> {{ doc.banco_donataria }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="text-right text-xs text-slate-600 space-y-1 bg-slate-50 border border-slate-200 rounded-xl p-3.5 min-w-[235px]">
+            <div>
+                <span class="font-semibold text-slate-800">Folio:</span>
+                <span class="font-mono font-bold {% if doc.es_oficial %}text-emerald-800{% else %}text-amber-700{% endif %}">{{ doc.folio }}</span>
+            </div>
+            <div><span class="font-semibold text-slate-800">Emisión:</span> {{ doc.fecha_emision|date:"d/m/Y H:i" }}</div>
+            <div>
+                <span class="font-semibold text-slate-800">Periodo:</span>
+                {% if doc.periodo_desde and doc.periodo_hasta %}
+                    {{ doc.periodo_desde|date:"d/m/Y" }} al {{ doc.periodo_hasta|date:"d/m/Y" }}
+                {% else %}Sin registros{% endif %}
+            </div>
+            <div><span class="font-semibold text-slate-800">Lotes respaldados:</span> {{ doc.total_lotes }}</div>
+            {% if doc.codigo_verificacion %}
+            <div class="pt-1 border-t border-slate-200">
+                <span class="font-semibold text-slate-800">Código SHA-256:</span>
+                <span class="font-mono text-[11px] font-bold text-slate-900">{{ doc.codigo_verificacion }}</span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if doc.es_constancia_donante %}
+    <!-- BLOQUE 2: Identificación Legal del Donante -->
+    <div class="my-5 p-5 rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <div class="space-y-1.5 flex-1">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Se extiende la presente constancia a:</div>
+                <div class="text-xl font-extrabold text-slate-900">{{ doc.donante_nombre_operativo }}</div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1 text-xs text-slate-700 pt-1">
+                    <div>
+                        <span class="font-semibold text-slate-800">Razón Social:</span>
+                        {% if doc.donante_razon_social %}{{ doc.donante_razon_social }}{% else %}<span class="inline-block w-52 border-b border-emerald-400/70 align-middle">&nbsp;</span>{% endif %}
+                    </div>
+                    <div>
+                        <span class="font-semibold text-slate-800">RFC:</span>
+                        {% if doc.donante_rfc %}{{ doc.donante_rfc }}{% else %}<span class="inline-block w-36 border-b border-emerald-400/70 align-middle">&nbsp;</span>{% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5 items-start">
+                <span class="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-800 text-white shadow-sm">BASE: NIS B-1 (CINIF)</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-white text-slate-700 border border-slate-300">Ref. GRI 306-4</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-white text-amber-800 border border-amber-200">ODS 2 · 12.3 · 13</span>
+            </div>
+        </div>
+        <p class="text-xs text-slate-700 mt-3 leading-relaxed">
+            Como respaldo documental para la revelación de <strong>Indicadores Básicos de Sostenibilidad (IBSO — Pilar Ambiental) conforme a la NIS B-1</strong>, se hace constar la entrega de
+            <strong>{{ doc.peso_alimentos_ton|floatformat:4 }} toneladas métricas ({{ doc.peso_alimentos_kg|floatformat:2 }} kg) de alimento apto para consumo humano</strong>
+            {% if doc.peso_no_alimentos_kg > 0 %}(adicional a <strong>{{ doc.peso_no_alimentos_kg|floatformat:2 }} kg</strong> en insumos no alimentarios){% endif %},
+            desviados de disposición final en relleno sanitario mediante valorización y redistribución social durante el periodo señalado.
+        </p>
+    </div>
+    {% endif %}
+
+    <!-- BLOQUE 4 y 5: Indicador Auditable NIS B-1 vs. Información Complementaria -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 my-5">
+        <div class="md:col-span-5 p-4 rounded-xl bg-slate-50 border-2 border-emerald-700/40">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-900">IBSO Ambiental · NIS B-1 (CINIF)</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-900">Dato auditable</span>
+            </div>
+            <div class="text-[11px] font-semibold text-slate-600 mt-1">Residuos valorizados / desviados de disposición final</div>
+            <div class="mt-1.5 flex items-baseline gap-2">
+                <span class="text-3xl font-extrabold text-slate-900">{{ doc.peso_alimentos_ton|floatformat:4 }}</span>
+                <span class="text-sm font-bold text-slate-600">t (toneladas métricas)</span>
+            </div>
+            <div class="text-xs text-slate-600 mt-1">
+                Equivalente a <strong>{{ doc.peso_alimentos_kg|floatformat:2 }} kg</strong> de alimento rescatado (destino: redistribución para consumo humano; compatible con GRI 306-4).
+            </div>
+            {% if doc.peso_no_alimentos_kg > 0 %}
+            <div class="text-[11px] text-slate-500 mt-1.5 pt-1.5 border-t border-slate-200">
+                Insumos no alimentarios (excluidos de GEI): <strong>{{ doc.peso_no_alimentos_kg|floatformat:2 }} kg</strong>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="md:col-span-7 p-4 rounded-xl bg-emerald-50/60 border border-emerald-200">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Revelación Complementaria · NIS B-1 / GHG Protocol</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-white text-emerald-800 border border-emerald-200">Fuera de Alcance 1, 2 y 3</span>
+            </div>
+            <div class="grid grid-cols-3 gap-3 mt-2.5">
+                <div class="bg-white/95 rounded-lg p-2.5 border border-emerald-100">
+                    <div class="text-[10px] font-semibold uppercase text-emerald-700">GEI Evitados Est.</div>
+                    <div class="text-lg font-extrabold text-emerald-900 mt-0.5">{{ doc.co2_evitado_ton|floatformat:3 }} <span class="text-xs font-semibold">tCO₂e</span></div>
+                    <div class="text-[10px] text-slate-500">{{ doc.co2_evitado_kg|floatformat:2 }} kg CO₂e</div>
+                </div>
+                <div class="bg-white/95 rounded-lg p-2.5 border border-amber-100">
+                    <div class="text-[10px] font-semibold uppercase text-amber-700">Contribución Social</div>
+                    <div class="text-lg font-extrabold text-amber-900 mt-0.5">{{ doc.raciones_estimadas }}</div>
+                    <div class="text-[10px] text-slate-500">raciones (400 g/u)</div>
+                </div>
+                <div class="bg-white/95 rounded-lg p-2.5 border border-teal-100">
+                    <div class="text-[10px] font-semibold uppercase text-teal-700">Equivalencias</div>
+                    <div class="text-sm font-bold text-teal-900 mt-0.5">🌳 {{ doc.arboles_equivalentes }} árb.</div>
+                    <div class="text-[10px] text-slate-500">🚗 {{ doc.km_auto_equivalentes }} km auto</div>
+                </div>
+            </div>
+            <p class="text-[10px] text-emerald-900/80 mt-2">
+                Las emisiones de GEI evitadas se presentan como dato complementario de sostenibilidad y no se netean ni restan del inventario corporativo de Alcance 1, 2 o 3 reportado bajo NIS B-1.
+            </p>
+        </div>
+    </div>
+
+    <!-- Desglose por categoría de alimento -->
+    <div class="mt-6">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2.5">
+            Desglose de Residuos Alimentarios Valorizados (NIS B-1 / IBSO) y Factores de Referencia
+        </h3>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-xs text-left">
+                <thead class="bg-slate-100 text-slate-600 uppercase">
+                    <tr>
+                        <th class="px-3.5 py-2.5">Categoría Banco</th>
+                        <th class="px-3.5 py-2.5">Grupo GEI</th>
+                        <th class="px-3.5 py-2.5 text-right">Peso (kg)</th>
+                        <th class="px-3.5 py-2.5 text-right">Peso (t)</th>
+                        <th class="px-3.5 py-2.5 text-right">Factor (kg CO₂e/kg)</th>
+                        <th class="px-3.5 py-2.5 text-right">CO₂e Evitado (kg)</th>
+                        <th class="px-3.5 py-2.5">Fuente</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                    {% for item in doc.desglose %}
+                    <tr>
+                        <td class="px-3.5 py-2 font-semibold text-slate-800">{{ item.categoria_banco }}</td>
+                        <td class="px-3.5 py-2 text-slate-600">{{ item.grupo_emision }}</td>
+                        <td class="px-3.5 py-2 text-right font-medium">{{ item.peso_kg|floatformat:2 }}</td>
+                        <td class="px-3.5 py-2 text-right font-medium text-slate-700">{{ item.peso_ton|floatformat:4 }}</td>
+                        <td class="px-3.5 py-2 text-right text-slate-600">{{ item.factor|floatformat:2 }}</td>
+                        <td class="px-3.5 py-2 text-right font-bold text-emerald-700">{{ item.co2_kg|floatformat:2 }}</td>
+                        <td class="px-3.5 py-2 text-[11px] text-slate-500">{{ item.fuente }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="px-4 py-5 text-center text-slate-400">No hay registros alimentarios para los filtros seleccionados.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if not doc.es_constancia_donante and registros %}
+    <!-- Bitácora detallada únicamente en modo Reporte General Interno -->
+    <div class="mt-7">
+        <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">
+                Bitácora de Lotes Activos (Mostrando {{ registros|length }} de {{ total_lotes }})
+            </h3>
+            {% if not ver_todos and total_lotes > 150 %}
+            <a href="?donante={{ donante_filtro|urlencode }}&desde={{ desde }}&hasta={{ hasta }}&todos=1"
+               class="no-print text-xs font-semibold text-emerald-700 hover:underline">
+                Ver los {{ total_lotes }} lotes completos
+            </a>
+            {% endif %}
+        </div>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-xs text-left">
+                <thead class="bg-slate-100 text-slate-600 uppercase">
+                    <tr>
+                        <th class="px-3 py-2">Fecha</th>
+                        <th class="px-3 py-2">Donante</th>
+                        <th class="px-3 py-2">Categoría</th>
+                        <th class="px-3 py-2 text-right">Peso (kg)</th>
+                        <th class="px-3 py-2 text-right">CO₂e (kg)</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for r in registros %}
+                    <tr>
+                        <td class="px-3 py-1.5 whitespace-nowrap">{{ r.fecha|date:"Y-m-d" }}</td>
+                        <td class="px-3 py-1.5 font-medium text-slate-800">{{ r.donante.nombre }}</td>
+                        <td class="px-3 py-1.5">
+                            {{ r.categoria_banco.nombre }}
+                            {% if not r.categoria_banco.es_alimento %}<span class="ml-1 px-1.5 py-0.5 bg-slate-100 text-slate-500 rounded text-[10px]">No alimentario</span>{% endif %}
+                        </td>
+                        <td class="px-3 py-1.5 text-right">{{ r.peso_kg|floatformat:2 }}</td>
+                        <td class="px-3 py-1.5 text-right font-semibold text-emerald-700">
+                            {% if r.categoria_banco.es_alimento %}{{ r.co2_evitado|floatformat:2 }}{% else %}—{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- BLOQUE 6: Transparencia Metodológica, Descargo Legal NIS B-1 y Firma -->
+    <div class="mt-7 pt-5 border-t border-slate-200 flex flex-wrap items-end justify-between gap-6">
+        <div class="text-[10.5px] text-slate-500 max-w-2xl leading-relaxed space-y-1.5">
+            <p>
+                <strong>Base normativa y metodología (NIS B-1 — CINIF):</strong> Documento estructurado como soporte de terceros para la revelación de Indicadores Básicos de Sostenibilidad (IBSO) en notas a los estados financieros bajo Normas de Información de Sostenibilidad en México (NIS B-1), en armonía con GRI 306-4 y GHG Protocol. Calculado sobre peso bruto de alimento recibido en bodega aplicando <em>CO₂e evitado = Peso (kg) × Factor de emisión</em> con factores promedio de literatura científica (IPCC, EPA WARM, DEFRA, FAO e INECC, vigencia 2026). Los insumos no alimentarios se excluyen del cálculo de GEI.
+            </p>
+            <p>
+                <strong>Alcance y aviso legal:</strong> Las emisiones de GEI evitadas tienen carácter informativo complementario y no compensan ni reducen directamente los inventarios de Alcance 1, 2 o 3. <strong>Esta constancia no sustituye un CFDI deducible ante el SAT ni constituye un certificado o crédito de carbono bajo Verra o ISO 14064-2.</strong>
+            </p>
+            {% if doc.codigo_verificacion %}
+            <p class="text-slate-600">
+                <strong>Verificación:</strong> Valide la autenticidad de este folio en <code>/verificar-constancia/</code> ingresando Folio <strong>{{ doc.folio }}</strong> y Código <strong>{{ doc.codigo_verificacion }}</strong>.
+            </p>
+            {% endif %}
+        </div>
+
+        {% if doc.es_constancia_donante %}
+        <div class="text-center min-w-[210px] pt-6">
+            <div class="border-t border-slate-400 pt-1.5 text-xs font-bold text-slate-800">
+                {% if doc.banco_firmante_nombre %}{{ doc.banco_firmante_nombre }}{% else %}<span class="inline-block w-40">&nbsp;</span>{% endif %}
+            </div>
+            <div class="text-[11px] font-medium text-slate-600">{{ doc.banco_firmante_cargo|default:"Dirección Operativa" }}</div>
+            <div class="text-[10px] text-slate-500">{{ doc.banco_nombre_comercial }}</div>
+        </div>
+        {% endif %}
+    </div>
+</div>

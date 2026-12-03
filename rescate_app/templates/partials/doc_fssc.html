@@ -1,0 +1,79 @@
+<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 print-card">
+    {% if c.estado == 'CANCELADA' %}
+    <div class="mb-5 p-3.5 rounded-xl bg-red-50 border border-red-300 text-red-800 text-xs font-bold">
+        ⚠️ DOCUMENTO CANCELADO — Motivo: {{ c.motivo_cancelacion }}
+    </div>
+    {% endif %}
+
+    <div class="flex flex-wrap items-start justify-between gap-4 pb-5 border-b-2 border-amber-600">
+        <div class="max-w-xl space-y-1">
+            <div class="text-[11px] font-bold uppercase tracking-widest text-amber-700">{{ c.snapshot_banco.nombre_comercial }} · Red BAMX</div>
+            <h2 class="text-xl font-extrabold text-slate-900">Lista de Trazabilidad de Donaciones</h2>
+            <span class="inline-block px-2.5 py-0.5 rounded bg-amber-700 text-white text-[10px] font-bold">FSSC 22000 · Cláusula 2.5.16 (Donación de Productos)</span>
+            <div class="text-[11px] text-slate-600 pt-2 space-y-0.5">
+                <div><strong>Receptor:</strong> {{ c.snapshot_banco.razon_social|default:"________________________________________" }} · <strong>RFC:</strong> {{ c.snapshot_banco.rfc|default:"________________" }}</div>
+                <div><strong>Domicilio Fiscal:</strong> {{ c.snapshot_banco.domicilio_fiscal|default:"____________________________________________" }}</div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3 bg-amber-50/60 border border-amber-200 rounded-xl p-3">
+            <div class="text-right text-[11px] text-slate-600 space-y-0.5">
+                <div><strong>Folio:</strong> <span class="font-mono font-bold text-amber-800">{{ c.folio }}</span></div>
+                <div><strong>Código:</strong> <span class="font-mono font-bold text-slate-900">{{ c.codigo_verificacion }}</span></div>
+                <div><strong>Emisión:</strong> {{ c.fecha_emision|date:"d/m/Y H:i" }}</div>
+                <div><strong>Periodo:</strong> {% if c.periodo_desde %}{{ c.periodo_desde|date:"d/m/Y" }} al {{ c.periodo_hasta|date:"d/m/Y" }}{% else %}—{% endif %}</div>
+            </div>
+            <img src="{{ qr_data_uri }}" alt="QR Verificación" class="w-20 h-20 rounded border border-amber-200 bg-white p-0.5">
+        </div>
+    </div>
+
+    <div class="my-5 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+        <div class="font-bold text-slate-800">Donante: {{ c.snapshot_donante.nombre }}</div>
+        <div><strong>Razón Social:</strong> {{ c.snapshot_donante.razon_social|default:"____________________________" }} · <strong>RFC:</strong> {{ c.snapshot_donante.rfc|default:"________________" }}</div>
+        <div class="pt-2 text-emerald-900 font-semibold">Declaración de destino: "{{ c.declaracion_destino }}"</div>
+    </div>
+
+    <div class="mt-4">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Lotes Proporcionados por el Donante y Verificados en Recepción</h3>
+        <table class="w-full text-xs text-left border border-slate-200 rounded-xl overflow-hidden">
+            <thead class="bg-amber-50 text-amber-900 uppercase">
+                <tr>
+                    <th class="px-3 py-2">N° Lote (Donante)</th>
+                    <th class="px-3 py-2">Descripción del Producto</th>
+                    <th class="px-3 py-2">Caducidad / Consumo Pref.</th>
+                    <th class="px-3 py-2 text-right">Peso (kg / t)</th>
+                    <th class="px-3 py-2">Verificación Banco</th>
+                    <th class="px-3 py-2">Observaciones</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+                {% for l in lotes_fssc %}
+                <tr>
+                    <td class="px-3 py-2 font-mono font-bold text-slate-900">{{ l.numero_lote_donante }}</td>
+                    <td class="px-3 py-2 font-semibold">{{ l.descripcion_producto }}</td>
+                    <td class="px-3 py-2">{% if l.fecha_caducidad %}{{ l.fecha_caducidad|date:"d/m/Y" }}{% else %}N/A{% endif %}</td>
+                    <td class="px-3 py-2 text-right">{{ l.peso_kg|floatformat:2 }} kg <span class="text-slate-400">({{ l.peso_ton|floatformat:4 }} t)</span></td>
+                    <td class="px-3 py-2">
+                        {% if l.verificado_por_banco %}<span class="text-emerald-700 font-bold">✔ Verificado</span>{% else %}<span class="text-amber-700">Pendiente</span>{% endif %}
+                    </td>
+                    <td class="px-3 py-2 text-slate-600">{{ l.observaciones|default:"—" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">No se vincularon lotes específicos en esta emisión.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-6 pt-5 border-t border-slate-200 flex flex-wrap items-end justify-between gap-6">
+        <div class="text-[10.5px] text-slate-500 max-w-2xl space-y-1">
+            <p><strong>Alcance FSSC 22000 (Cláusula 2.5.16):</strong> Esta lista documenta la verificación y vinculación de los números de lote suministrados por el donante al momento de la entrega al Banco de Alimentos, sirviendo como respaldo de trazabilidad de donaciones para inocuidad alimentaria. No sustituye un CFDI ante el SAT ni certifica créditos de carbono.</p>
+            <p>Verifique la autenticidad escaneando el código QR o consultando el folio <strong>{{ c.folio }}</strong> en <code>/verificar-constancia/</code>.</p>
+        </div>
+        <div class="text-center min-w-[210px] pt-6">
+            <div class="border-t border-slate-400 pt-1.5 text-xs font-bold text-slate-800">{{ c.snapshot_banco.firmante_nombre|default:"____________________________" }}</div>
+            <div class="text-[11px] text-slate-600">{{ c.snapshot_banco.firmante_cargo|default:"Responsable del Banco" }}</div>
+            <div class="text-[10px] text-slate-500">{{ c.snapshot_banco.nombre_comercial }}</div>
+        </div>
+    </div>
+</div>
