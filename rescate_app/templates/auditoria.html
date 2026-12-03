@@ -6,19 +6,19 @@
             <h1 class="text-2xl font-extrabold text-slate-900">Bitácora de Auditoría Inmutable</h1>
             <p class="text-xs text-slate-500">Registro automático de todas las acciones realizadas por Administradores y Capturistas ({{ total_eventos }} eventos).</p>
         </div>
-        <form method="get" class="flex flex-wrap gap-2">
-            <input type="text" name="usuario" value="{{ usuario_q }}" placeholder="Usuario..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs">
-            <select name="modulo" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs">
+        <form method="get" class="flex flex-col sm:flex-row sm:flex-wrap gap-2 w-full sm:w-auto">
+            <input type="text" name="usuario" value="{{ usuario_q }}" placeholder="Usuario..." class="px-3 py-1.5 max-lg:min-h-[44px] max-lg:text-base rounded-xl border border-slate-300 text-xs">
+            <select name="modulo" class="px-3 py-1.5 max-lg:min-h-[44px] max-lg:text-base rounded-xl border border-slate-300 text-xs">
                 <option value="">Todos los módulos</option>
                 {% for m in modulos %}<option value="{{ m }}" {% if modulo_q == m %}selected{% endif %}>{{ m }}</option>{% endfor %}
             </select>
-            <button type="submit" class="px-4 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">Filtrar</button>
+            <button type="submit" class="px-4 py-1.5 max-lg:min-h-[44px] max-lg:text-sm rounded-xl bg-slate-900 text-white text-xs font-bold">Filtrar</button>
         </form>
     </div>
 
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left">
+            <table class="w-full min-w-[820px] text-xs text-left">
                 <thead class="bg-slate-50 text-slate-500 uppercase">
                     <tr>
                         <th class="px-4 py-3">Fecha / Hora</th>
