@@ -7,11 +7,11 @@
             <p class="text-xs text-slate-500">Constancia estándar y constancia con trazabilidad de lote, con folio y QR verificable. Referencia para reportes: ISO 14001 · NIS B-1 · GRI 306 · FSSC 22000 (Cláusula 2.5.16).</p>
         </div>
         {% if request.user.is_staff %}
-        <div class="flex gap-2">
-            <button onclick="document.getElementById('modal-banco').classList.remove('hidden')" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer">
+        <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+            <button onclick="document.getElementById('modal-banco').classList.remove('hidden')" class="px-3.5 py-2 max-lg:min-h-[44px] max-lg:text-sm rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer">
                 🏛️ Datos Fiscales del Banco
             </button>
-            <button onclick="document.getElementById('modal-donante').classList.remove('hidden')" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer">
+            <button onclick="document.getElementById('modal-donante').classList.remove('hidden')" class="px-3.5 py-2 max-lg:min-h-[44px] max-lg:text-sm rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer">
                 🏢 RFC / Razón Social Donante
             </button>
         </div>
@@ -19,11 +19,11 @@
     </div>
 
     <!-- Paso 1: Filtrar donante y modalidad -->
-    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
         <form method="get" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
             <div class="md:col-span-4">
                 <label class="block text-xs font-bold text-slate-700 mb-1">Empresa Donante</label>
-                <select name="donante" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                <select name="donante" required class="w-full px-3 py-2 max-lg:min-h-[44px] max-lg:text-base rounded-xl border border-slate-300 text-sm">
                     <option value="">-- Selecciona un donante --</option>
                     {% for d in donantes %}
                     <option value="{{ d.id }}" {% if donante_sel and donante_sel.id == d.id %}selected{% endif %}>{{ d.nombre }}</option>
@@ -32,33 +32,33 @@
             </div>
             <div class="md:col-span-3">
                 <label class="block text-xs font-bold text-slate-700 mb-1">Tipo de Constancia</label>
-                <select name="tipo" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                <select name="tipo" class="w-full px-3 py-2 max-lg:min-h-[44px] max-lg:text-base rounded-xl border border-slate-300 text-sm">
                     <option value="UNIVERSAL" {% if tipo == 'UNIVERSAL' %}selected{% endif %}>Constancia estándar</option>
                     <option value="FSSC_22000" {% if tipo == 'FSSC_22000' %}selected{% endif %}>Constancia con trazabilidad de lote</option>
                 </select>
             </div>
             <div class="md:col-span-2">
                 <label class="block text-xs font-bold text-slate-700 mb-1">Desde</label>
-                <input type="date" name="desde" value="{{ desde }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                <input type="date" name="desde" value="{{ desde }}" class="w-full px-3 py-2 max-lg:min-h-[44px] max-lg:text-base rounded-xl border border-slate-300 text-sm">
             </div>
             <div class="md:col-span-2">
                 <label class="block text-xs font-bold text-slate-700 mb-1">Hasta</label>
-                <input type="date" name="hasta" value="{{ hasta }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                <input type="date" name="hasta" value="{{ hasta }}" class="w-full px-3 py-2 max-lg:min-h-[44px] max-lg:text-base rounded-xl border border-slate-300 text-sm">
             </div>
             <div class="md:col-span-1">
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs cursor-pointer">Cargar</button>
+                <button type="submit" class="w-full py-2.5 max-lg:min-h-[44px] max-lg:text-sm rounded-xl bg-slate-900 text-white font-bold text-xs cursor-pointer">Cargar</button>
             </div>
         </form>
 
         {% if donante_sel and preview %}
         <div class="mt-6 pt-6 border-t border-slate-200">
             <div class="flex flex-wrap items-center justify-between gap-4 bg-emerald-50/70 p-4 rounded-xl border border-emerald-200">
-                <div class="text-xs space-y-1">
+                <div class="text-xs space-y-1 min-w-0 break-words">
                     <div class="font-extrabold text-emerald-950 text-sm">{{ donante_sel.nombre }}</div>
                     <div>Razón Social: <strong>{{ donante_sel.razon_social|default:"(Sin capturar)" }}</strong> · RFC: <strong>{{ donante_sel.rfc|default:"(Sin capturar)" }}</strong></div>
                     <div>Alimento rescatado: <strong>{{ preview.peso_alimentos_ton|floatformat:4 }} t ({{ preview.peso_alimentos_kg|floatformat:2 }} kg)</strong> · CO₂e evitado est.: <strong>{{ preview.co2_evitado_ton|floatformat:3 }} tCO₂e</strong> · {{ preview.total_lotes }} lotes</div>
                 </div>
-                <a href="{% url 'exportar_csv' %}?donante={{ donante_sel.id }}&desde={{ desde }}&hasta={{ hasta }}" class="px-3.5 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-800 text-xs font-bold">
+                <a href="{% url 'exportar_csv' %}?donante={{ donante_sel.id }}&desde={{ desde }}&hasta={{ hasta }}" class="max-sm:w-full max-sm:text-center max-lg:inline-flex max-lg:items-center max-lg:justify-center max-lg:min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-800 text-xs font-bold">
                     ⬇️ Respaldo CSV
                 </a>
             </div>
@@ -72,21 +72,21 @@
 
                 {% if tipo == 'FSSC_22000' %}
                 <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3">
-                    <div class="flex items-center justify-between">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-0">
                         <div>
                             <h3 class="text-xs font-extrabold uppercase text-amber-900">Lista de Trazabilidad de Donaciones — Datos de apoyo para FSSC 22000 (Cláusula 2.5.16)</h3>
                             <p class="text-[11px] text-amber-800">Registra y verifica los números de lote proporcionados por el donante para vincularlos a esta constancia.</p>
                         </div>
-                        <button type="button" onclick="agregarFilaFSSC()" class="px-3 py-1.5 rounded-lg bg-amber-700 text-white text-xs font-bold cursor-pointer">+ Agregar lote</button>
+                        <button type="button" onclick="agregarFilaFSSC()" class="max-sm:w-full max-lg:min-h-[44px] max-lg:text-sm px-3 py-1.5 rounded-lg bg-amber-700 text-white text-xs font-bold cursor-pointer">+ Agregar lote</button>
                     </div>
                     <div id="contenedor-fssc" class="space-y-2">
                         <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center bg-white p-2.5 rounded-lg border border-amber-200">
-                            <input type="text" name="fssc_lote[]" placeholder="N° Lote Donante *" required class="md:col-span-2 px-2.5 py-1.5 rounded border border-slate-300 text-xs">
-                            <input type="text" name="fssc_producto[]" placeholder="Descripción del producto *" required class="md:col-span-3 px-2.5 py-1.5 rounded border border-slate-300 text-xs">
-                            <input type="date" name="fssc_caducidad[]" class="md:col-span-2 px-2.5 py-1.5 rounded border border-slate-300 text-xs">
-                            <input type="number" step="0.01" name="fssc_peso[]" placeholder="Peso (kg)" class="md:col-span-2 px-2.5 py-1.5 rounded border border-slate-300 text-xs">
-                            <input type="text" name="fssc_obs[]" placeholder="Observaciones" class="md:col-span-2 px-2.5 py-1.5 rounded border border-slate-300 text-xs">
-                            <label class="md:col-span-1 flex items-center gap-1 text-[11px] font-bold text-emerald-800">
+                            <input type="text" name="fssc_lote[]" placeholder="N° Lote Donante *" required class="md:col-span-2 px-2.5 py-1.5 max-lg:min-h-[44px] max-lg:text-base rounded border border-slate-300 text-xs">
+                            <input type="text" name="fssc_producto[]" placeholder="Descripción del producto *" required class="md:col-span-3 px-2.5 py-1.5 max-lg:min-h-[44px] max-lg:text-base rounded border border-slate-300 text-xs">
+                            <input type="date" name="fssc_caducidad[]" class="md:col-span-2 px-2.5 py-1.5 max-lg:min-h-[44px] max-lg:text-base rounded border border-slate-300 text-xs">
+                            <input type="number" step="0.01" name="fssc_peso[]" placeholder="Peso (kg)" class="md:col-span-2 px-2.5 py-1.5 max-lg:min-h-[44px] max-lg:text-base rounded border border-slate-300 text-xs">
+                            <input type="text" name="fssc_obs[]" placeholder="Observaciones" class="md:col-span-2 px-2.5 py-1.5 max-lg:min-h-[44px] max-lg:text-base rounded border border-slate-300 text-xs">
+                            <label class="md:col-span-1 flex items-center gap-1 max-lg:min-h-[44px] max-lg:text-sm text-[11px] font-bold text-emerald-800">
                                 <input type="checkbox" name="fssc_verificado[]" value="0" checked> Verif.
                             </label>
                         </div>
@@ -95,7 +95,7 @@
                 {% endif %}
 
                 <div class="flex justify-end">
-                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow cursor-pointer">
+                    <button type="submit" class="max-sm:w-full max-lg:min-h-[44px] px-6 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow cursor-pointer">
                         {% if tipo == 'FSSC_22000' %}
                             ✅ Emitir constancia con trazabilidad de lote con QR
                         {% else %}
@@ -114,7 +114,7 @@
             <h2 class="text-sm font-bold text-slate-800">Historial de Constancias Emitidas</h2>
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left">
+            <table class="w-full min-w-[760px] text-xs text-left">
                 <thead class="bg-slate-50 text-slate-500 uppercase">
                     <tr>
                         <th class="px-4 py-3">Folio</th>
@@ -147,9 +147,9 @@
                             <span class="px-2 py-0.5 rounded text-[10px] font-bold {% if c.estado == 'VIGENTE' %}bg-emerald-100 text-emerald-800{% else %}bg-red-100 text-red-700{% endif %}">{{ c.estado }}</span>
                         </td>
                         <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
-                            <a href="{% url 'ver_constancia' c.pk %}" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-semibold">Ver / PDF</a>
+                            <a href="{% url 'ver_constancia' c.pk %}" class="max-lg:inline-flex max-lg:items-center max-lg:min-h-[44px] max-lg:px-3 px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-semibold">Ver / PDF</a>
                             {% if request.user.is_staff and c.estado == 'VIGENTE' %}
-                            <button type="button" onclick="abrirModalCancelConst({{ c.pk }}, '{{ c.folio }}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 font-semibold cursor-pointer">Cancelar</button>
+                            <button type="button" onclick="abrirModalCancelConst({{ c.pk }}, '{{ c.folio }}')" class="max-lg:min-h-[44px] max-lg:px-3 px-2.5 py-1 rounded-lg bg-red-50 text-red-700 font-semibold cursor-pointer">Cancelar</button>
                             {% endif %}
                         </td>
                     </tr>
@@ -165,25 +165,25 @@
 {% if request.user.is_staff %}
 <!-- Modal Banco -->
 <div id="modal-banco" class="hidden fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-lg:max-h-[90vh] max-lg:overflow-y-auto p-5 sm:p-6 shadow-2xl">
         <h3 class="text-base font-extrabold text-slate-900 mb-4">Datos Institucionales del Banco</h3>
         <form method="post" action="{% url 'configurar_banco' %}" class="space-y-3 text-xs">
             {% csrf_token %}
-            <input type="text" name="nombre_comercial" value="{{ config_banco.nombre_comercial }}" placeholder="Nombre comercial" class="w-full px-3 py-2 rounded-xl border border-slate-300">
-            <input type="text" name="razon_social" value="{{ config_banco.razon_social }}" placeholder="Razón social oficial (A.C.)" class="w-full px-3 py-2 rounded-xl border border-slate-300">
-            <div class="grid grid-cols-2 gap-3">
-                <input type="text" name="rfc" value="{{ config_banco.rfc }}" placeholder="RFC del Banco" class="w-full px-3 py-2 rounded-xl border border-slate-300">
-                <input type="text" name="donataria_autorizada" value="{{ config_banco.donataria_autorizada }}" placeholder="Oficio Donataria (opcional)" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+            <input type="text" name="nombre_comercial" value="{{ config_banco.nombre_comercial }}" placeholder="Nombre comercial" class="w-full px-3 py-2 max-lg:min-h-[44px] max-lg:text-base rounded-xl border border-slate-300">
+            <input type="text" name="razon_social" value="{{ config_banco.razon_social }}" placeholder="Razón social oficial (A.C.)" class="w-full px-3 py-2 max-lg:min-h-[44px] max-lg:text-base rounded-xl border border-slate-300">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input type="text" name="rfc" value="{{ config_banco.rfc }}" placeholder="RFC del Banco" class="w-full px-3 py-2 max-lg:min-h-[44px] max-lg:text-base rounded-xl border border-slate-300">
+                <input type="text" name="donataria_autorizada" value="{{ config_banco.donataria_autorizada }}" placeholder="Oficio Donataria (opcional)" class="w-full px-3 py-2 max-lg:min-h-[44px] max-lg:text-base rounded-xl border border-slate-300">
             </div>
-            <input type="text" name="domicilio_fiscal" value="{{ config_banco.domicilio_fiscal }}" placeholder="Domicilio fiscal completo" class="w-full px-3 py-2 rounded-xl border border-slate-300">
-            <div class="grid grid-cols-2 gap-3">
-                <input type="text" name="firmante_nombre" value="{{ config_banco.firmante_nombre }}" placeholder="Nombre del responsable firmante" class="w-full px-3 py-2 rounded-xl border border-slate-300">
-                <input type="text" name="firmante_cargo" value="{{ config_banco.firmante_cargo }}" placeholder="Cargo del firmante" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+            <input type="text" name="domicilio_fiscal" value="{{ config_banco.domicilio_fiscal }}" placeholder="Domicilio fiscal completo" class="w-full px-3 py-2 max-lg:min-h-[44px] max-lg:text-base rounded-xl border border-slate-300">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input type="text" name="firmante_nombre" value="{{ config_banco.firmante_nombre }}" placeholder="Nombre del responsable firmante" class="w-full px-3 py-2 max-lg:min-h-[44px] max-lg:text-base rounded-xl border border-slate-300">
+                <input type="text" name="firmante_cargo" value="{{ config_banco.firmante_cargo }}" placeholder="Cargo del firmante" class="w-full px-3 py-2 max-lg:min-h-[44px] max-lg:text-base rounded-xl border border-slate-300">
             </div>
-            <input type="text" name="url_base_verificacion" value="{{ config_banco.url_base_verificacion }}" placeholder="URL base para QR (ej. http://localhost)" class="w-full px-3 py-2 rounded-xl border border-slate-300">
-            <div class="flex justify-end gap-2 pt-2">
-                <button type="button" onclick="document.getElementById('modal-banco').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">Cerrar</button>
-                <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 text-white font-bold">Guardar</button>
+            <input type="text" name="url_base_verificacion" value="{{ config_banco.url_base_verificacion }}" placeholder="URL base para QR (ej. http://localhost)" class="w-full px-3 py-2 max-lg:min-h-[44px] max-lg:text-base rounded-xl border border-slate-300">
+            <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
+                <button type="button" onclick="document.getElementById('modal-banco').classList.add('hidden')" class="max-lg:min-h-[44px] max-lg:text-sm px-4 py-2 rounded-xl bg-slate-100 font-bold">Cerrar</button>
+                <button type="submit" class="max-lg:min-h-[44px] max-lg:text-sm px-4 py-2 rounded-xl bg-emerald-700 text-white font-bold">Guardar</button>
             </div>
         </form>
     </div>
@@ -191,19 +191,19 @@
 
 <!-- Modal Donante -->
 <div id="modal-donante" class="hidden fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+    <div class="bg-white rounded-2xl max-w-md w-full max-lg:max-h-[90vh] max-lg:overflow-y-auto p-5 sm:p-6 shadow-2xl">
         <h3 class="text-base font-extrabold text-slate-900 mb-4">Datos Fiscales del Donante</h3>
         <form method="post" action="{% url 'configurar_donante' %}" class="space-y-3 text-xs">
             {% csrf_token %}
-            <select name="donante_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300">
+            <select name="donante_id" required class="w-full px-3 py-2 max-lg:min-h-[44px] max-lg:text-base rounded-xl border border-slate-300">
                 {% for d in donantes %}<option value="{{ d.id }}">{{ d.nombre }}</option>{% endfor %}
             </select>
-            <input type="text" name="razon_social" placeholder="Razón social del donante" class="w-full px-3 py-2 rounded-xl border border-slate-300">
-            <input type="text" name="rfc" placeholder="RFC del donante" class="w-full px-3 py-2 rounded-xl border border-slate-300">
-            <input type="text" name="contacto" placeholder="Correo o contacto (opcional)" class="w-full px-3 py-2 rounded-xl border border-slate-300">
-            <div class="flex justify-end gap-2 pt-2">
-                <button type="button" onclick="document.getElementById('modal-donante').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">Cerrar</button>
-                <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 text-white font-bold">Guardar</button>
+            <input type="text" name="razon_social" placeholder="Razón social del donante" class="w-full px-3 py-2 max-lg:min-h-[44px] max-lg:text-base rounded-xl border border-slate-300">
+            <input type="text" name="rfc" placeholder="RFC del donante" class="w-full px-3 py-2 max-lg:min-h-[44px] max-lg:text-base rounded-xl border border-slate-300">
+            <input type="text" name="contacto" placeholder="Correo o contacto (opcional)" class="w-full px-3 py-2 max-lg:min-h-[44px] max-lg:text-base rounded-xl border border-slate-300">
+            <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
+                <button type="button" onclick="document.getElementById('modal-donante').classList.add('hidden')" class="max-lg:min-h-[44px] max-lg:text-sm px-4 py-2 rounded-xl bg-slate-100 font-bold">Cerrar</button>
+                <button type="submit" class="max-lg:min-h-[44px] max-lg:text-sm px-4 py-2 rounded-xl bg-emerald-700 text-white font-bold">Guardar</button>
             </div>
         </form>
     </div>
@@ -211,17 +211,17 @@
 
 <!-- Modal Cancelar Constancia -->
 <div id="modal-cancel-const" class="hidden fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+    <div class="bg-white rounded-2xl max-w-md w-full max-lg:max-h-[90vh] max-lg:overflow-y-auto p-5 sm:p-6 shadow-2xl">
         <h3 id="titulo-cancel-const" class="text-base font-extrabold text-slate-900">Cancelar Constancia</h3>
         <form id="form-cancel-const" method="post" class="mt-4 space-y-4">
             {% csrf_token %}
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Justificación obligatoria</label>
-                <textarea name="motivo" rows="3" required placeholder="Motivo de cancelación..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
+                <textarea name="motivo" rows="3" required placeholder="Motivo de cancelación..." class="w-full px-3 py-2 max-lg:text-base rounded-xl border border-slate-300 text-xs"></textarea>
             </div>
-            <div class="flex justify-end gap-2">
-                <button type="button" onclick="document.getElementById('modal-cancel-const').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Volver</button>
-                <button type="submit" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">Confirmar Cancelación</button>
+            <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+                <button type="button" onclick="document.getElementById('modal-cancel-const').classList.add('hidden')" class="max-lg:min-h-[44px] px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Volver</button>
+                <button type="submit" class="max-lg:min-h-[44px] px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">Confirmar Cancelación</button>
             </div>
         </form>
     </div>
@@ -233,12 +233,12 @@ let idxFSSC = 1;
 function agregarFilaFSSC() {
     const html = `
     <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center bg-white p-2.5 rounded-lg border border-amber-200">
-        <input type="text" name="fssc_lote[]" placeholder="N° Lote Donante *" required class="md:col-span-2 px-2.5 py-1.5 rounded border border-slate-300 text-xs">
-        <input type="text" name="fssc_producto[]" placeholder="Descripción del producto *" required class="md:col-span-3 px-2.5 py-1.5 rounded border border-slate-300 text-xs">
-        <input type="date" name="fssc_caducidad[]" class="md:col-span-2 px-2.5 py-1.5 rounded border border-slate-300 text-xs">
-        <input type="number" step="0.01" name="fssc_peso[]" placeholder="Peso (kg)" class="md:col-span-2 px-2.5 py-1.5 rounded border border-slate-300 text-xs">
-        <input type="text" name="fssc_obs[]" placeholder="Observaciones" class="md:col-span-2 px-2.5 py-1.5 rounded border border-slate-300 text-xs">
-        <label class="md:col-span-1 flex items-center gap-1 text-[11px] font-bold text-emerald-800">
+        <input type="text" name="fssc_lote[]" placeholder="N° Lote Donante *" required class="md:col-span-2 px-2.5 py-1.5 max-lg:min-h-[44px] max-lg:text-base rounded border border-slate-300 text-xs">
+        <input type="text" name="fssc_producto[]" placeholder="Descripción del producto *" required class="md:col-span-3 px-2.5 py-1.5 max-lg:min-h-[44px] max-lg:text-base rounded border border-slate-300 text-xs">
+        <input type="date" name="fssc_caducidad[]" class="md:col-span-2 px-2.5 py-1.5 max-lg:min-h-[44px] max-lg:text-base rounded border border-slate-300 text-xs">
+        <input type="number" step="0.01" name="fssc_peso[]" placeholder="Peso (kg)" class="md:col-span-2 px-2.5 py-1.5 max-lg:min-h-[44px] max-lg:text-base rounded border border-slate-300 text-xs">
+        <input type="text" name="fssc_obs[]" placeholder="Observaciones" class="md:col-span-2 px-2.5 py-1.5 max-lg:min-h-[44px] max-lg:text-base rounded border border-slate-300 text-xs">
+        <label class="md:col-span-1 flex items-center gap-1 max-lg:min-h-[44px] max-lg:text-sm text-[11px] font-bold text-emerald-800">
             <input type="checkbox" name="fssc_verificado[]" value="${idxFSSC}" checked> Verif.
         </label>
     </div>`;

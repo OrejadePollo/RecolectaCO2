@@ -1,4 +1,4 @@
-<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 print-card">
+<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 max-sm:p-4 print-card">
     {% if c.estado == 'CANCELADA' %}
     <div class="mb-5 p-3.5 rounded-xl bg-red-50 border border-red-300 text-red-800 text-xs font-bold">
         ⚠️ DOCUMENTO CANCELADO — Motivo: {{ c.motivo_cancelacion }}
@@ -6,7 +6,7 @@
     {% endif %}
 
     <div class="flex flex-wrap items-start justify-between gap-4 pb-5 border-b-2 border-amber-600">
-        <div class="max-w-xl space-y-1">
+        <div class="max-w-xl space-y-1 max-sm:min-w-0 max-sm:[overflow-wrap:anywhere]">
             <div class="text-[11px] font-bold uppercase tracking-widest text-amber-700">{{ c.snapshot_banco.nombre_comercial }} · Red BAMX</div>
             <h2 class="text-xl font-extrabold text-slate-900">Lista de Trazabilidad de Donaciones</h2>
             <div class="text-[10.5px] text-slate-600">Referencia para reportes: FSSC 22000 · Cláusula 2.5.16 (Donación de Productos)</div>
@@ -16,18 +16,18 @@
             </div>
         </div>
 
-        <div class="flex items-center gap-3 bg-amber-50/60 border border-amber-200 rounded-xl p-3">
-            <div class="text-right text-[11px] text-slate-600 space-y-0.5">
+        <div class="flex items-center gap-3 bg-amber-50/60 border border-amber-200 rounded-xl p-3 max-sm:w-full max-sm:justify-between">
+            <div class="text-right max-sm:text-left max-sm:min-w-0 text-[11px] text-slate-600 space-y-0.5">
                 <div><strong>Folio:</strong> <span class="font-mono font-bold text-amber-800">{{ c.folio }}</span></div>
                 <div><strong>Código:</strong> <span class="font-mono font-bold text-slate-900">{{ c.codigo_verificacion }}</span></div>
                 <div><strong>Emisión:</strong> {{ c.fecha_emision|date:"d/m/Y H:i" }}</div>
                 <div><strong>Periodo:</strong> {% if c.periodo_desde %}{{ c.periodo_desde|date:"d/m/Y" }} al {{ c.periodo_hasta|date:"d/m/Y" }}{% else %}—{% endif %}</div>
             </div>
-            <img src="{{ qr_data_uri }}" alt="QR Verificación" class="w-20 h-20 rounded border border-amber-200 bg-white p-0.5">
+            <img src="{{ qr_data_uri }}" alt="QR Verificación" class="w-20 h-20 max-sm:w-24 max-sm:h-24 max-sm:shrink-0 rounded border border-amber-200 bg-white p-0.5">
         </div>
     </div>
 
-    <div class="my-5 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+    <div class="my-5 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1 max-sm:[overflow-wrap:anywhere]">
         <div class="font-bold text-slate-800">Donante: {{ c.snapshot_donante.nombre }}</div>
         <div><strong>Razón Social:</strong> {{ c.snapshot_donante.razon_social|default:"____________________________" }} · <strong>RFC:</strong> {{ c.snapshot_donante.rfc|default:"________________" }}</div>
         <div class="pt-2 text-emerald-900 font-semibold">Declaración de destino: "{{ c.declaracion_destino }}"</div>
@@ -35,7 +35,8 @@
 
     <div class="mt-4">
         <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Lotes Proporcionados por el Donante y Verificados en Recepción</h3>
-        <table class="w-full text-xs text-left border border-slate-200 rounded-xl overflow-hidden">
+        <div class="max-sm:overflow-x-auto">
+        <table class="w-full max-sm:min-w-[560px] text-xs text-left border border-slate-200 rounded-xl overflow-hidden">
             <thead class="bg-amber-50 text-amber-900 uppercase">
                 <tr>
                     <th class="px-3 py-2">N° Lote (Donante)</th>
@@ -63,6 +64,7 @@
                 {% endfor %}
             </tbody>
         </table>
+        </div>
     </div>
 
     <div class="mt-6 pt-5 border-t border-slate-200 flex flex-wrap items-end justify-between gap-6">
@@ -71,7 +73,7 @@
             <p>Verifique la autenticidad escaneando el código QR o consultando el folio <strong>{{ c.folio }}</strong> y el código <strong>{{ c.codigo_verificacion }}</strong> en <code>/verificar-constancia/</code>.</p>
             <p class="font-semibold text-slate-700">Documento informativo de trazabilidad. Estimación no verificada por un tercero. No constituye certificación ni crédito de carbono.</p>
         </div>
-        <div class="text-center min-w-[210px] pt-6">
+        <div class="text-center min-w-[210px] max-sm:min-w-0 max-sm:w-full pt-6">
             <div class="border-t border-slate-400 pt-1.5 text-xs font-bold text-slate-800">{{ c.snapshot_banco.firmante_nombre|default:"____________________________" }}</div>
             <div class="text-[11px] text-slate-600">{{ c.snapshot_banco.firmante_cargo|default:"Responsable del Banco" }}</div>
             <div class="text-[10px] text-slate-500">{{ c.snapshot_banco.nombre_comercial }}</div>
